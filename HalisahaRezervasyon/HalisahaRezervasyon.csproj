@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationIcon>Assets\Futbol.ico</ApplicationIcon>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <LangVersion>7.3</LangVersion>
+    <DevExpressDir Condition="'$(DevExpressDir)' == ''">$(ProgramFiles)\DevExpress 26.1\Components\Bin\Framework</DevExpressDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Istanbul.png" LogicalName="Istanbul.png" />
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="DevExpress.Data.v26.1;DevExpress.Data.Desktop.v26.1;DevExpress.Drawing.v26.1;DevExpress.Printing.v26.1.Core;DevExpress.Sparkline.v26.1.Core;DevExpress.Utils.v26.1;DevExpress.XtraBars.v26.1;DevExpress.XtraEditors.v26.1;DevExpress.XtraGrid.v26.1">
+      <HintPath>$(DevExpressDir)\%(Identity).dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Analyzer Include="$(ProgramFiles)\DevExpress 26.1\Components\Offline Packages\devexpress.data\26.1.5\analyzers\dotnet\DevExpress.Generator.dll"
+              Condition="Exists('$(ProgramFiles)\DevExpress 26.1\Components\Offline Packages\devexpress.data\26.1.5\analyzers\dotnet\DevExpress.Generator.dll')" />
+  </ItemGroup>
+</Project>
