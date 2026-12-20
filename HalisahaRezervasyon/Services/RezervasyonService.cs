@@ -143,6 +143,10 @@ namespace HalisahaRezervasyon.Services
             }
             else if (!aktifKullanici.AdminMi)
             {
+                var guncel = Hazirla(kayit.SahaId, kayit.MusteriId, kayit.Tarih, kayit.Baslangic,
+                    kayit.Bitis, kayit.Krampon, kayit.Eldiven);
+                if (guncel.ToplamUcret != kayit.ToplamUcret)
+                    throw new InvalidOperationException("Ücret değişti. Güncel tutarı kontrol edip tekrar onaylayın.");
                 rezervasyonlar.MusteriEkle(kayit);
             }
             else

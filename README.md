@@ -53,6 +53,15 @@ Yönetici özet kartları askıdaki maçlar hariç kayıtlı maçların sayısı
 
 **Çıkış Yap (Oturumu Kapat)** oturumu sonlandırıp giriş ekranına döner. Aynı uygulama içinde başka bir hesapla yeniden giriş yapılabilir.
 
+### Abonelik satın alma ve yönetim
+
+Müşteri **Aboneliğim** ekranında aylık (150 TL), üç aylık (400 TL) veya yıllık (1.200 TL) paketi seçer. **Test ödemesine geç**, **Test kartını yükle** ve **Test ödemesini onayla** adımlarından sonra paket etkinleşir. Geri dönmek aboneliği değiştirmez. Gerçek ödeme, kart kaydı veya otomatik yenileme yoktur. Paket fiyatları `Services/AbonelikService.cs` içindeki deneme tarifesidir.
+
+- Başlangıç ve bitiş yerel saatle gösterilir. Erken yenilemede seçilen takvim ayları kalan sürenin sonuna eklenir. Paket bilgisi en son eklenen süreyi gösterir.
+- Yeni rezervasyonlarda ödeme anında geçerli abonelik, ekipman dahil toplamı %15 düşürür. Süre dolunca standart ücret geri gelir. Önceden kaydedilmiş maçların tutarı değişmez.
+- Yönetici **Müşteri Yönetimi** ekranında kayıtlı bir müşteri seçip **Aboneliği yönet** ile paket tanımlar, uzatır veya onay vererek hemen sonlandırır. Yönetici tanımı ücretsizdir. Başarılı değişiklikler müşterinin bildirim kutusuna düşer.
+- SQLite şeması 10. sürüme geçerken `Musteriler` tablosuna AboneBaslangicUtc, AboneBitisUtc, PaketAy ve AboneSurum alanları eklenir. Önceki süresiz aboneler haklarını korur. Süresiz üyeliği süreliye çevirmek için yönetici önce mevcut üyeliği sonlandırır. Eski rapor ve ER diyagramı sürüm 9'u anlatır.
+
 ### Müşteri test ödemesi
 
 Müsait bir saat seçtikten sonra **Ödemeye geç**, **Test kartını yükle** ve **Test ödemesini onayla** adımlarını izleyin. Kart sahibi, maskeli kart numarası, son kullanma tarihi ve güvenlik kodu yalnızca sabit demo değerleridir. Gerçek kart girişi, sağlayıcı bağlantısı veya tahsilat yoktur. Kart bilgileri saklanmaz. Ödeme ekranından dönmek rezervasyon oluşturmaz. Kaydetme anında SQLite aynı saha ve saat aralığındaki çakışmayı tekrar engeller.

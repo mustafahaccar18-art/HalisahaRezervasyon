@@ -15,9 +15,9 @@ namespace HalisahaRezervasyon
         private readonly SimpleButton onay = new YuvarlakDugme { Text = "Test ödemesini onayla" };
         private bool testKartiHazir;
 
-        public OdemeFormu(string saha, DateTime tarih, string saatler, decimal tutar)
+        public OdemeFormu(string saha, DateTime tarih, string saatler, decimal tutar, bool abonelik = false)
         {
-            Text = "Rezervasyon · test ödeme";
+            Text = abonelik ? "Abonelik · test ödeme" : "Rezervasyon · test ödeme";
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(760, 465);
@@ -82,15 +82,15 @@ namespace HalisahaRezervasyon
             Arayuz.SabitSatir(ozet, 24);
             Arayuz.SabitSatir(ozet, 57);
             Arayuz.EsnekSatir(ozet);
-            ozet.Controls.Add(Arayuz.Etiket("REZERVASYON ÖZETİ", Arayuz.Kucuk, Arayuz.Lime), 0, 0);
+            ozet.Controls.Add(Arayuz.Etiket(abonelik ? "ABONELİK ÖZETİ" : "REZERVASYON ÖZETİ", Arayuz.Kucuk, Arayuz.Lime), 0, 0);
             var secim = Arayuz.Etiket($"{saha.Replace("&", "&&")}\n{tarih:dd.MM.yyyy}\n{saatler}", Arayuz.Vurgu, Color.White);
             secim.Appearance.TextOptions.WordWrap = WordWrap.Wrap;
             ozet.Controls.Add(secim, 0, 1);
             ozet.Controls.Add(Arayuz.Etiket("Test tutarı", Arayuz.Vurgu, Arayuz.AcikMetin), 0, 2);
-            ozet.Controls.Add(Arayuz.Etiket(tutar.ToString("C2"), Arayuz.Baslik, Arayuz.Lime), 0, 3);
+            ozet.Controls.Add(Arayuz.Etiket(tutar.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR")), Arayuz.Baslik, Arayuz.Lime), 0, 3);
             var vazgec = new YuvarlakDugme
             {
-                Text = "Rezervasyona dön", DialogResult = DialogResult.Cancel, Dock = DockStyle.Bottom, Height = 38
+                Text = abonelik ? "Paketlere dön" : "Rezervasyona dön", DialogResult = DialogResult.Cancel, Dock = DockStyle.Bottom, Height = 38
             };
             Arayuz.DugmeBicimle(vazgec, Arayuz.AcikMavi, Arayuz.Koyu);
             ozet.Controls.Add(vazgec, 0, 4);

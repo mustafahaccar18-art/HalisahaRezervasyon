@@ -63,6 +63,14 @@ namespace HalisahaRezervasyon.Entities
         public bool SifreTalebi { get; internal set; }
         public string Eposta { get; internal set; }
         public string ParolaDurumu { get; internal set; }
+        public DateTime? AboneBaslangicUtc { get; internal set; }
+        public DateTime? AboneBitisUtc { get; internal set; }
+        public int? PaketAy { get; internal set; }
+        internal long AboneSurum { get; set; }
+        public string AbonelikDurumu => Abone
+            ? (AboneBitisUtc.HasValue ? $"{PaketAy} ay · Aktif" : "Süresiz")
+            : (AboneBitisUtc.HasValue ? "Süresi doldu" : "Standart");
+        public DateTime? AbonelikBitisi => AboneBitisUtc?.ToLocalTime();
         public virtual bool Abone => false;
         public virtual decimal UcretHesapla(decimal tutar) => tutar;
     }
@@ -71,7 +79,7 @@ namespace HalisahaRezervasyon.Entities
     {
         public AboneMusteri(string adSoyad, string telefon) : base(adSoyad, telefon) { }
 
-        public override bool Abone => true;
-        public override decimal UcretHesapla(decimal tutar) => tutar * 0.85m;
+        public override bool Abone => !AboneBitisUtc.HasValue || DateTime.UtcNow < AboneBitisUtc.Value;
+        public override decimal UcretHesapla(decimal tutar) => Abone ? tutar * 0.85m : tutar;
     }
 }

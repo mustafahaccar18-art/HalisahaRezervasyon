@@ -18,7 +18,6 @@ namespace HalisahaRezervasyon
         private readonly ComboBoxEdit hizmetDurumu = new ComboBoxEdit();
         private readonly TextEdit musteriAdi = new TextEdit();
         private readonly TextEdit musteriTelefonu = new TextEdit();
-        private readonly CheckEdit abonelik = new CheckEdit { Text = "Abone müşteri · %15 indirim" };
         private LabelControl sahaBasligi;
         private LabelControl musteriBasligi;
         private GridView sahaTablosu;
@@ -92,7 +91,8 @@ namespace HalisahaRezervasyon
             FormSatiri(panel, "Ad soyad", musteriAdi, 43);
             musteriTelefonu.Properties.NullValuePrompt = "05xx xxx xx xx";
             FormSatiri(panel, "Telefon *", musteriTelefonu, 43);
-            FormSatiri(panel, null, abonelik, 32);
+            FormSatiri(panel, null, Dugme("Aboneliği yönet", () =>
+                AbonelikAc(SecimGerekli(seciliMusteri, "müşteri"))), 46);
             FormSatiri(panel, null, Dugme("Geçici şifre ver", () =>
             {
                 AdminGerekli();
@@ -115,7 +115,8 @@ namespace HalisahaRezervasyon
             musteriTablosu = ListePaneli(sekme, "Kayıtlı müşteriler", 1);
             Sutun(musteriTablosu, nameof(Musteri.AdSoyad), "Ad soyad", ozet: SummaryItemType.Count, ozetBicimi: "{0} müşteri");
             Sutun(musteriTablosu, nameof(Musteri.KayitliTelefon), "Kayıtlı telefon");
-            Sutun(musteriTablosu, nameof(Musteri.Abone), "Abonelik");
+            Sutun(musteriTablosu, nameof(Musteri.AbonelikDurumu), "Abonelik");
+            Sutun(musteriTablosu, nameof(Musteri.AbonelikBitisi), "Bitiş", "dd.MM.yyyy HH:mm");
             Sutun(musteriTablosu, nameof(Musteri.ParolaDurumu), "Hesap durumu");
             musteriTablosu.RowClick += (sender, e) => IslemYap(() =>
             {
@@ -128,7 +129,6 @@ namespace HalisahaRezervasyon
                 musteriBasligi.Text = $"Müşteri #{kayit.Id}";
                 musteriAdi.Text = kayit.AdSoyad;
                 musteriTelefonu.Text = kayit.Telefon;
-                abonelik.Checked = kayit.Abone;
             });
         }
 
@@ -172,9 +172,7 @@ namespace HalisahaRezervasyon
         private void MusteriKaydet(int? id)
         {
             AdminGerekli();
-            var kayit = abonelik.Checked
-                ? new AboneMusteri(musteriAdi.Text, musteriTelefonu.Text)
-                : new Musteri(musteriAdi.Text, musteriTelefonu.Text);
+            var kayit = new Musteri(musteriAdi.Text, musteriTelefonu.Text);
             Kaydet(musteriler, kayit, id);
             VeriDegisti(id.HasValue ? "Müşteri güncellendi." : "Müşteri eklendi.", MusteriFormunuTemizle);
         }
@@ -232,7 +230,6 @@ namespace HalisahaRezervasyon
             musteriBasligi.Text = "Yeni müşteri";
             musteriAdi.Text = string.Empty;
             musteriTelefonu.Text = string.Empty;
-            abonelik.Checked = false;
         }
     }
 }

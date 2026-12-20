@@ -152,7 +152,7 @@ END;";
             using (var command = new SQLiteCommand("PRAGMA user_version;", connection, transaction))
             {
                 var version = Convert.ToInt32(command.ExecuteScalar());
-                if (version > 9)
+                if (version > 10)
                     throw new InvalidOperationException("Bu veritabanı uygulamanın daha yeni bir sürümüyle oluşturulmuş.");
 
                 if (version == 0)
@@ -246,6 +246,18 @@ CREATE TABLE YoneticiBildirimleri (
 );
 CREATE INDEX IX_YoneticiOkunmayan ON YoneticiBildirimleri(Id) WHERE Okundu=0;
 PRAGMA user_version=9;";
+                    command.ExecuteNonQuery();
+                }
+
+                if (version < 10)
+                {
+                    // Önceden tanımlanmış süresiz abonelerin bitişi NULL kalır.
+                    command.CommandText = @"
+ALTER TABLE Musteriler ADD COLUMN AboneBaslangicUtc INTEGER;
+ALTER TABLE Musteriler ADD COLUMN AboneBitisUtc INTEGER;
+ALTER TABLE Musteriler ADD COLUMN PaketAy INTEGER CHECK (PaketAy IN (1,3,12));
+ALTER TABLE Musteriler ADD COLUMN AboneSurum INTEGER NOT NULL DEFAULT 0;
+PRAGMA user_version=10;";
                     command.ExecuteNonQuery();
                 }
 

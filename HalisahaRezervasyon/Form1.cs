@@ -44,6 +44,7 @@ namespace HalisahaRezervasyon
             AktifKullanici = aktifKullanici ?? throw new ArgumentNullException(nameof(aktifKullanici));
             if (AktifKullanici.GeciciBitisUtc.HasValue) throw new UnauthorizedAccessException("Önce parolanızı değiştirin.");
             kimlik = new KimlikService(database);
+            abonelikler = new AbonelikService(database, AktifKullanici);
             sahalar = new SahaRepository(database);
             musteriler = new MusteriRepository(database);
             var rezervasyonlar = new RezervasyonRepository(database);
@@ -77,16 +78,21 @@ namespace HalisahaRezervasyon
             SayfayaGit((NavigationPage)sayfalar.Pages[0]);
             ResumeLayout(true);
             DurumYaz("Hazır");
-            if (!AktifKullanici.AdminMi) BildirimleriKur(database);
+            if (!AktifKullanici.AdminMi)
+            {
+                AbonelikMenusunuKur();
+                BildirimleriKur(database);
+            }
             var saat = new Timer { Interval = 1000 };
             var son = DateTime.Now;
             int kontrol = 0;
             saat.Tick += (sender, e) =>
             {
-                if (AktifKullanici.AdminMi && ++kontrol >= 5 && Enabled)
+                if (++kontrol >= 5 && Enabled)
                 {
                     kontrol = 0;
-                    IslemYap(() =>
+                    if (!AktifKullanici.AdminMi) IslemYap(AboneligiYenile);
+                    else IslemYap(() =>
                     {
                         var toplam = yoneticiBildirimleri.OkunmayanSayisi();
                         if (toplam != okunmayanMac)
@@ -113,6 +119,7 @@ namespace HalisahaRezervasyon
         {
             if (AktifKullanici.AdminMi)
             {
+                if (sayfalar.SelectedPage == musteriYonetimi) MusteriTablosunuDoldur(musteriler.Listele());
                 if (sonListeTarihi != simdi.Date || tumMaclar.Any(r => r.Durum != r.DurumHesapla(simdi)))
                     MacListeleriniGuncelle(simdi);
             }

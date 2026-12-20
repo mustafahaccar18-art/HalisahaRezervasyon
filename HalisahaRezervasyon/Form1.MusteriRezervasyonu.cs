@@ -30,6 +30,7 @@ namespace HalisahaRezervasyon
         private Dictionary<TimeSpan, bool> musaitSaatler = new Dictionary<TimeSpan, bool>();
         private Dictionary<int, Saha> musteriSahalari;
         private Musteri musteriProfili;
+        private readonly LabelControl toplamBasligi = Arayuz.Etiket("Toplam tutar", Arayuz.Vurgu, Arayuz.Koyu);
 
         private void MusteriRezervasyonEkraniniKur()
         {
@@ -155,7 +156,7 @@ namespace HalisahaRezervasyon
             var fiyat = Arayuz.Duzen(1, 2);
             Arayuz.SabitSatir(fiyat, 23);
             Arayuz.EsnekSatir(fiyat);
-            fiyat.Controls.Add(Arayuz.Etiket("Toplam tutar", Arayuz.Vurgu, Arayuz.Koyu), 0, 0);
+            fiyat.Controls.Add(toplamBasligi, 0, 0);
             fiyat.Controls.Add(musteriToplam, 0, 1);
             var fiyatKarti = Arayuz.KartOlustur(fiyat, new Padding(13, 5, 8, 7), Arayuz.AcikMavi);
             fiyatKarti.Margin = new Padding(0, 0, 0, 6);
@@ -291,6 +292,7 @@ namespace HalisahaRezervasyon
 
         private void MusteriOzetiniYenile()
         {
+            toplamBasligi.Text = musteriProfili?.Abone == true ? "Toplam · %15 indirimli" : "Toplam tutar";
             rezervasyonDugmesi.Enabled = secilenSaat.HasValue;
             Arayuz.DugmeBicimle(rezervasyonDugmesi, secilenSaat.HasValue ? Arayuz.Mavi : Arayuz.AcikMavi,
                 secilenSaat.HasValue ? Color.White : Arayuz.Soluk);
@@ -323,6 +325,7 @@ namespace HalisahaRezervasyon
                 throw new InvalidOperationException("Bu saat artık uygun değil. Başka bir saat seçin.");
             }
 
+            AboneligiYenile();
             var kayit = rezervasyonService.Hazirla(sahaId, AktifKullanici.MusteriId.Value,
                 tarih, ilk, ilk.Add(sure),
                 (int)musteriKramponAdedi.Value, (int)musteriEldivenAdedi.Value);

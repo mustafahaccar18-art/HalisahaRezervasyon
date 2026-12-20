@@ -61,7 +61,13 @@ namespace HalisahaRezervasyon.Repositories
         {
             var ad = (string)reader["AdSoyad"];
             var telefon = (string)reader["Telefon"];
-            var kayit = Convert.ToBoolean(reader["Abone"]) ? new AboneMusteri(ad, telefon) : new Musteri(ad, telefon);
+            var bitis = UtcOku(reader["AboneBitisUtc"]);
+            var aktif = Convert.ToBoolean(reader["Abone"]) && (!bitis.HasValue || DateTime.UtcNow < bitis.Value);
+            var kayit = aktif ? new AboneMusteri(ad, telefon) : new Musteri(ad, telefon);
+            kayit.AboneBaslangicUtc = UtcOku(reader["AboneBaslangicUtc"]);
+            kayit.AboneBitisUtc = bitis;
+            kayit.PaketAy = reader["PaketAy"] is DBNull ? (int?)null : Convert.ToInt32(reader["PaketAy"]);
+            kayit.AboneSurum = Convert.ToInt64(reader["AboneSurum"]);
             kayit.Eposta = reader["Eposta"] as string;
             kayit.SifreTalebi = !(reader["ParolaTalebi"] is DBNull) && Convert.ToBoolean(reader["ParolaTalebi"]);
             kayit.ParolaDurumu = reader["HesapId"] is DBNull ? "Hesap yok" :
@@ -71,12 +77,20 @@ namespace HalisahaRezervasyon.Repositories
             return kayit;
         }
 
-        protected override Dictionary<string, object> Alanlar(Musteri kayit) => new Dictionary<string, object>
+        private static DateTime? UtcOku(object deger) => deger is DBNull
+            ? (DateTime?)null : new DateTime(Convert.ToInt64(deger), DateTimeKind.Utc);
+
+        protected override Dictionary<string, object> Alanlar(Musteri kayit)
         {
-            ["AdSoyad"] = kayit.AdSoyad,
-            ["Telefon"] = kayit.Id == 0 ? Musteri.ZorunluTelefon(kayit.Telefon) : Musteri.TelefonDogrula(kayit.Telefon),
-            ["Abone"] = kayit.Abone ? 1 : 0
-        };
+            var alanlar = new Dictionary<string, object>
+            {
+                ["AdSoyad"] = kayit.AdSoyad,
+                ["Telefon"] = kayit.Id == 0 ? Musteri.ZorunluTelefon(kayit.Telefon) : Musteri.TelefonDogrula(kayit.Telefon)
+            };
+            // Profil düzenlemek, başka oturumda satın alınan paketi değiştirmemeli.
+            if (kayit.Id == 0) alanlar["Abone"] = kayit.Abone ? 1 : 0;
+            return alanlar;
+        }
     }
 
     internal sealed class RezervasyonRepository : SqliteRepository<Rezervasyon>

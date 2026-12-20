@@ -45,7 +45,7 @@ namespace HalisahaRezervasyon.Services
             if (Var(metin, "odeme", "kart", "tahsilat", "iade"))
                 return "Rezervasyon ekranında müsait bir saati seçip Ödemeye geç düğmesini kullanın. Bu sürümde hazır test kartı ile rezervasyon denenebilir, gerçek tahsilat yapılmaz.";
             if (Var(metin, "uyelik", "abone", "indirim"))
-                return "Abone müşteriler, saha ve ekipman toplamı üzerinden %15 indirim alır. Kendi fiyatınızı Rezervasyon özeti alanında görebilirsiniz.";
+                return "Aboneliğim menüsünden aylık, 3 aylık veya yıllık paket seçin. Test ödemesini onaylayınca saha ve ekipman toplamına %15 indirim uygulanır. Bitiş tarihini aynı menüde görebilirsiniz. Otomatik yenileme yoktur.";
             if (Var(metin, "krampon", "eldiven", "ekipman"))
                 return $"Krampon {Ucretlendirme.KramponUcreti:C0}, eldiven {Ucretlendirme.EldivenUcreti:C0} / adet. Rezervasyon özetinde her biri için 0–{Rezervasyon.AzamiEkipmanAdedi} adet seçilebilir.";
             if (Var(metin, "rezervasyonlarim", "kayitlarim", "maclarim"))
