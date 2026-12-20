@@ -55,7 +55,7 @@ namespace HalisahaRezervasyon
             Sutun(oneriTablosu, nameof(OneriSatiri.Saha), "Saha", ozet: SummaryItemType.Count, ozetBicimi: "{0} öneri");
             Sutun(oneriTablosu, nameof(OneriSatiri.Saat), "Saat");
             Sutun(oneriTablosu, nameof(OneriSatiri.Ucret), "Saha bedeli", "c2");
-            Sutun(oneriTablosu, nameof(OneriSatiri.Yogunluk), "Doluluk");
+            Sutun(oneriTablosu, nameof(OneriSatiri.Yogunluk), "Tahmini doluluk");
             oneriTablosu.DoubleClick += (sender, e) => IslemYap(() =>
             {
                 var grid = oneriTablosu.GridControl;
@@ -141,19 +141,40 @@ namespace HalisahaRezervasyon
             FormClosed += (sender, e) => etkinIstek?.Cancel();
         }
 
+        private int oneriIstegi;
+
         private void OnerileriTemizle()
         {
+            oneriIstegi++;
             oneriTablosu.GridControl.DataSource = null;
             oneriOzeti.Text = "Bir tarih seçip önerileri alın.";
         }
 
-        private void OnerileriGetir()
+        private async void OnerileriGetir()
         {
-            var rapor = oneriService.TahminEt(TarihOku(oneriTarihi));
+            OnerileriTemizle();
+            var istek = oneriIstegi;
+            OneriRaporu rapor;
+            try
+            {
+                var tarih = TarihOku(oneriTarihi);
+                oneriOzeti.Text = "Müsait saatler hesaplanıyor…";
+                rapor = await System.Threading.Tasks.Task.Run(() => oneriService.TahminEt(tarih));
+            }
+            catch (Exception hata)
+            {
+                if (!IsDisposed && istek == oneriIstegi)
+                {
+                    OnerileriTemizle();
+                    Program.HataGoster(this, hata);
+                }
+                return;
+            }
+            if (IsDisposed || istek != oneriIstegi) return;
             var yogun = rapor.YogunSaatler.Count == 0 ? "Yoğunluk tahmini için geçmiş kayıt yok." :
                 "Tahmini yoğun saatler  " + string.Join(", ", rapor.YogunSaatler.Select(SaatMetni));
             var sonuc = rapor.Sahalar.Count == 0 ? "Müsait bir saat bulunamadı." : "Öneriyi forma aktarmak için çift tıklayın.";
-            oneriOzeti.Text = $"{yogun}\n{rapor.GecmisMacSayisi} geçmiş maç incelendi.\n{sonuc}";
+            oneriOzeti.Text = $"{yogun}\n{(rapor.ModelKullanildi ? "ML.NET" : "İstatistik")} · {rapor.GecmisMacSayisi} geçmiş maç\n{sonuc}";
             IzgarayiDoldur(oneriTablosu, rapor.Sahalar.Select(o => new OneriSatiri(o)).ToList());
         }
 

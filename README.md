@@ -73,7 +73,9 @@ Müsait bir saat seçtikten sonra **Ödemeye geç**, **Test kartını yükle** v
 
 Yapay Zeka Asistanı varsayılan olarak **Yerel asistan** ile açılır ve API anahtarı istemez. Müsaitlik, saha fiyatları ve kayıtlı rezervasyon özetleri SQLite verilerinden alınır. İptal, ekipman, ödeme ve hesap işlemleri hakkında da soru sorabilirsiniz. Örnekler arasında “Yarın 19:00 müsait mi?” ve “Saati nasıl değiştiririm?” bulunur. Öneri listesi sohbetten bağımsız olarak belirli bir tarih için müsait dilimleri gösterir.
 
-Son 90 günün rezervasyonları saha, saat dilimi ve haftanın gününe göre sayılır. Bir saha için aynı gün içinde ilgili saatle örtüşen maçlar tek bir dolu dilim sayılır. Model, seçilen haftanın gününün gözlem oranını genel saat oranına doğru yumuşatarak doluluk tahmini üretir. Tahmini yoğun saatler saha ortalamasına göre listelenir.
+ML.NET 4.0.2 yerel olarak çalışır ve 64 bit Windows gerektirir. Son 90 tam günde en az 7 farklı maç günü, 20 dolu dilim ve boş dilim varsa lojistik regresyon saha, gün, saat ve saha-saat ilişkisini öğrenir. Askıdaki maçlar ve müşteri bilgileri eğitime girmez. Her aktif sahada ilk maçtan sonraki kayıtsız dilimler boş varsayılır. Geçmiş bakım günleri ayrıca izlenmediğinden bu bir tahmindir. Model bellekte tutulur ve eğitim verisi değişince yeniden eğitilir. Yetersiz veride haftanın günü ve genel saat oranlarını birleştiren istatistiksel hesap kullanılır.
+
+Otomatik kontrolleri depo kökünden PowerShell ile `.\Tests\Run.ps1` çalıştırarak yapabilirsiniz. Testler örnek verilerle çalışır.
 
 Öneriler 09.00–23.00 arasındaki birer saatlik dilimleri tarar ve seçilen tarihte dolu olan veya geçmiş saatleri eler. Sonuçlar tahmini doluluk, saha bedeli ve saate göre sıralanır. Geçmiş kayıt yoksa model eşit başlangıç tahminiyle müsait seçenekleri bedel ve saate göre sunar. Öneri tablosundaki bedel saha ve aydınlatma ücretini içerir. Müşteri indirimi ve ekipman rezervasyon formunda hesaplanır.
 

@@ -1,0 +1,1 @@
+<Project><ItemGroup><Compile Include="$(MSBuildThisFileDirectory)Check.cs" /></ItemGroup></Project>

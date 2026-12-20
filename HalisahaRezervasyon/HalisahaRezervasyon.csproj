@@ -3,6 +3,7 @@
     <ApplicationIcon>Assets\Futbol.ico</ApplicationIcon>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
     <UseWindowsForms>true</UseWindowsForms>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -11,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Istanbul.png" LogicalName="Istanbul.png" />
+    <PackageReference Include="Microsoft.ML" Version="4.0.2" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
     <Reference Include="System.Security" />
     <Reference Include="System.Net.Http" />

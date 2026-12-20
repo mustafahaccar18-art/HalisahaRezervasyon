@@ -24,6 +24,7 @@ namespace HalisahaRezervasyon.Services
 
     internal sealed class OneriRaporu
     {
+        public bool ModelKullanildi { get; set; }
         public int GecmisMacSayisi { get; set; }
         public List<TimeSpan> YogunSaatler { get; set; }
         public List<SahaOnerisi> Sahalar { get; set; }
@@ -31,6 +32,7 @@ namespace HalisahaRezervasyon.Services
 
     internal sealed class OneriService
     {
+        private readonly DolulukModeli model = new DolulukModeli();
         private readonly IRepository<Saha> sahalar;
         private readonly IRepository<Rezervasyon> rezervasyonlar;
 
@@ -54,6 +56,8 @@ namespace HalisahaRezervasyon.Services
             var haftaninGunu = gecmis.Where(r => r.Tarih.DayOfWeek == tarih.DayOfWeek).ToList();
             var gozlemGunu = Enumerable.Range(1, 90).Count(i => simdi.Date.AddDays(-i).DayOfWeek == tarih.DayOfWeek);
             var saatler = Enumerable.Range(9, 14).Select(saat => TimeSpan.FromHours(saat)).ToList();
+            var olasiliklar = model.Tahmin(gecmis, sahaListesi, saatler, simdi.Date, tarih);
+            var indeks = 0;
             var saatTahminleri = new Dictionary<TimeSpan, double>();
             var oneriler = new List<SahaOnerisi>();
 
@@ -69,7 +73,7 @@ namespace HalisahaRezervasyon.Services
                     var tumGunlerDolu = gecmis.Where(r => r.Cakisiyor(saha.Id, r.Tarih, saat, bitis))
                         .Select(r => r.Tarih).Distinct().Count();
                     var genelOran = (tumGunlerDolu + 1d) / 92d;
-                    var tahmin = (doluGun + 4 * genelOran) / (gozlemGunu + 4);
+                    var tahmin = olasiliklar != null ? olasiliklar[indeks++] : (doluGun + 4 * genelOran) / (gozlemGunu + 4);
                     saatToplami += tahmin;
 
                     var ileriSaat = tarih > simdi.Date || saat > simdi.TimeOfDay;
@@ -81,6 +85,7 @@ namespace HalisahaRezervasyon.Services
 
             return new OneriRaporu
             {
+                ModelKullanildi = olasiliklar != null,
                 GecmisMacSayisi = gecmis.Count,
                 YogunSaatler = gecmis.Count == 0 ? new List<TimeSpan>() :
                     saatTahminleri.OrderByDescending(cift => cift.Value).ThenBy(cift => cift.Key)
