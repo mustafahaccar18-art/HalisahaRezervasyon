@@ -94,6 +94,8 @@ namespace HalisahaRezervasyon
                     if (!AktifKullanici.AdminMi) IslemYap(AboneligiYenile);
                     else IslemYap(() =>
                     {
+                        if (sayfalar.SelectedPage == rezervasyonGirisSayfasi)
+                            FiyatOnizlemesiniYenile();
                         var toplam = yoneticiBildirimleri.OkunmayanSayisi();
                         if (toplam != okunmayanMac)
                         {
@@ -293,6 +295,7 @@ namespace HalisahaRezervasyon
                     Arayuz.DugmeBicimle(oge.Value, etkin ? Arayuz.Mavi : Arayuz.Zemin, etkin ? Color.White : Arayuz.Koyu);
                 }
             }
+            if (AktifKullanici.AdminMi && sayfa == rezervasyonGirisSayfasi) FiyatOnizlemesiniYenile();
             if (AktifKullanici.AdminMi && sayfa == musteriYonetimi) MusteriTablosunuDoldur(musteriler.Listele());
             if (sayfalar.SelectedPage != sayfa)
                 sayfalar.SelectedPage = sayfa;

@@ -220,20 +220,23 @@ namespace HalisahaRezervasyon
             => SaatDene(metin, bitisSaati, out var saat) ? saat :
                 throw new ArgumentException("Listeden tam saat seçin. Örnek: 18:00.");
 
+        private decimal? onizlenenTutar;
+
         private void FiyatOnizlemesiniYenile()
         {
-            if (sahaSec.EditValue is int sahaId && guncelSahalar.TryGetValue(sahaId, out var saha) &&
-                musteriSec.EditValue is int musteriId && guncelMusteriler.TryGetValue(musteriId, out var musteri) &&
+            decimal? fiyat = null;
+            if (sahaSec.EditValue is int sahaId && musteriSec.EditValue is int musteriId &&
                 macTarihi.EditValue is DateTime &&
                 SaatDene(baslangic.Text, false, out var ilk) && SaatDene(bitis.Text, true, out var son) && son > ilk)
             {
-                var fiyat = Ucretlendirme.Hesapla(saha, musteri, ilk, son, (int)krampon.Value, (int)eldiven.Value);
-                fiyatTutari.Text = fiyat.ToString("C2");
+                // Seçim listeleri açıkken başka oturumda tarife veya abonelik değişebilir.
+                var saha = sahalar.Bul(sahaId);
+                var musteri = musteriler.Bul(musteriId);
+                if (saha?.Aktif == true && musteri != null)
+                    fiyat = Ucretlendirme.Hesapla(saha, musteri, ilk, son, (int)krampon.Value, (int)eldiven.Value);
             }
-            else
-            {
-                fiyatTutari.Text = "—";
-            }
+            onizlenenTutar = fiyat;
+            fiyatTutari.Text = fiyat?.ToString("C2") ?? "—";
         }
 
         private void RezervasyonKaydet(int? id)
@@ -242,6 +245,11 @@ namespace HalisahaRezervasyon
             var kayit = rezervasyonService.Hazirla(sahaSec.EditValue is int sahaId ? sahaId : 0,
                 musteriSec.EditValue is int musteriId ? musteriId : 0, TarihOku(macTarihi),
                 SaatOku(baslangic.Text, false), SaatOku(bitis.Text, true), (int)krampon.Value, (int)eldiven.Value);
+            if (onizlenenTutar != kayit.ToplamUcret)
+            {
+                FiyatOnizlemesiniYenile();
+                throw new InvalidOperationException("Ücret değişti. Güncel ön izlemeyi kontrol edip tekrar kaydedin.");
+            }
             rezervasyonService.Kaydet(kayit, id);
             VeriDegisti(id.HasValue ? "Rezervasyon güncellendi." : "Rezervasyon eklendi.", RezervasyonFormunuTemizle);
         }
