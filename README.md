@@ -60,7 +60,7 @@ Müşteri **Aboneliğim** ekranında aylık (150 TL), üç aylık (400 TL) veya 
 - Başlangıç ve bitiş yerel saatle gösterilir. Erken yenilemede seçilen takvim ayları kalan sürenin sonuna eklenir. Paket bilgisi en son eklenen süreyi gösterir.
 - Yeni rezervasyonlarda ödeme anında geçerli abonelik, ekipman dahil toplamı %15 düşürür. Süre dolunca standart ücret geri gelir. Önceden kaydedilmiş maçların tutarı değişmez.
 - Yönetici **Müşteri Yönetimi** ekranında kayıtlı bir müşteri seçip **Aboneliği yönet** ile paket tanımlar, uzatır veya onay vererek hemen sonlandırır. Yönetici tanımı ücretsizdir. Başarılı değişiklikler müşterinin bildirim kutusuna düşer.
-- SQLite şeması 10. sürüme geçerken `Musteriler` tablosuna AboneBaslangicUtc, AboneBitisUtc, PaketAy ve AboneSurum alanları eklenir. Önceki süresiz aboneler haklarını korur. Süresiz üyeliği süreliye çevirmek için yönetici önce mevcut üyeliği sonlandırır. Eski rapor ve ER diyagramı sürüm 9'u anlatır.
+- SQLite şeması 10. sürüme geçerken `Musteriler` tablosuna AboneBaslangicUtc, AboneBitisUtc, PaketAy ve AboneSurum alanları eklenir. Önceki süresiz aboneler haklarını korur. Süresiz üyeliği süreliye çevirmek için yönetici önce mevcut üyeliği sonlandırır. Abonelik alanları ve sınıfları için [ER diyagramını](docs/ER-Diyagrami.png) ve [UML sınıf diyagramını](docs/UML-Sinif-Diyagrami.png) inceleyebilirsiniz.
 
 ### Müşteri test ödemesi
 
@@ -76,15 +76,14 @@ Müsait bir saat seçtikten sonra **Ödemeye geç**, **Test kartını yükle** v
 - Aynı saha ve tarihte örtüşen süreler ekleme ve güncelleme sırasında SQLite tetikleyicileriyle reddedilir. Biri bittiği anda diğeri başlayabilir.
 - Saha ücreti süreye göre hesaplanır. Kapalı sahanın 18.00 ve sonrasına denk gelen süresi için saat başına 150 TL aydınlatma bedeli eklenir.
 - Krampon 100 TL/adet ve eldiven 50 TL/adet tutarındadır. Her ekipman için 0–99 adet seçilebilir. Abone müşterinin ekipman dahil toplamına %15 indirim uygulanır. Örneğin saatlik bedeli 1.200 TL olan kapalı sahanın 18.00–19.00 aralığı, bir krampon, bir eldiven ve abonelikle 1.275,00 TL tutar.
-- Ciro, rezervasyonlarda saklanan tutarların toplamıdır. Saha tarifesi ve abonelik değişiklikleri kayıtlı tutarları otomatik değiştirmez. Bir rezervasyon güncellendiğinde güncel tarife üzerinden yeniden hesaplanır.
+- **Toplam rezervasyon tutarı** askıdaki maçları hariç tutar. Abonelik veya saha ücreti değiştiğinde kayıtlı maçların bedeli korunur. Müşterinin saat değişikliği de mevcut bedeli korur. Yönetici rezervasyonu düzenleyip kaydettiğinde güncel ücret uygulanır.
+- **Yönetici fiyat ön izlemesi** seçim değiştiğinde, Rezervasyonlar sayfasına dönüldüğünde ve sayfa açıkken beş saniyede bir güncel tarifeyi ve aboneliği kontrol eder. Örneğin 1.600 TL tutarındaki maç, abonelik başladığında 1.360 TL görünür. Kayıt sırasında fiyat ön izlemeden farklıysa işlem durur. Yeni tutarı kontrol edip yeniden kaydedin.
 
 ### Yerel soru-cevap ve saha önerileri
 
 Yapay Zeka Asistanı varsayılan olarak **Yerel asistan** ile açılır ve API anahtarı istemez. Müsaitlik, saha fiyatları ve kayıtlı rezervasyon özetleri SQLite verilerinden alınır. İptal, ekipman, ödeme ve hesap işlemleri hakkında da soru sorabilirsiniz. Örnekler arasında “Yarın 19:00 müsait mi?” ve “Saati nasıl değiştiririm?” bulunur. Öneri listesi sohbetten bağımsız olarak belirli bir tarih için müsait dilimleri gösterir.
 
 ML.NET 4.0.2 yerel olarak çalışır ve 64 bit Windows gerektirir. Son 90 tam günde en az 7 farklı maç günü, 20 dolu dilim ve boş dilim varsa lojistik regresyon saha, gün, saat ve saha-saat ilişkisini öğrenir. Askıdaki maçlar ve müşteri bilgileri eğitime girmez. Her aktif sahada ilk maçtan sonraki kayıtsız dilimler boş varsayılır. Geçmiş bakım günleri ayrıca izlenmediğinden bu bir tahmindir. Model bellekte tutulur ve eğitim verisi değişince yeniden eğitilir. Yetersiz veride haftanın günü ve genel saat oranlarını birleştiren istatistiksel hesap kullanılır.
-
-Otomatik kontrolleri depo kökünden PowerShell ile `.\Tests\Run.ps1` çalıştırarak yapabilirsiniz. Testler örnek verilerle çalışır.
 
 Öneriler 09.00–23.00 arasındaki birer saatlik dilimleri tarar ve seçilen tarihte dolu olan veya geçmiş saatleri eler. Sonuçlar tahmini doluluk, saha bedeli ve saate göre sıralanır. Geçmiş kayıt yoksa model eşit başlangıç tahminiyle müsait seçenekleri bedel ve saate göre sunar. Öneri tablosundaki bedel saha ve aydınlatma ücretini içerir. Müşteri indirimi ve ekipman rezervasyon formunda hesaplanır.
 
@@ -123,6 +122,26 @@ Yapılandırılmış sağlayıcılar **Yapay Zeka Asistanı** ekranında seçile
 | Interfaces ve Repositories | `IRepository<T>` üzerinden listeleme, bulma, ekleme, güncelleme ve silme yapılır. `System.Data.SQLite.Core` ve parametreli ADO.NET komutları kullanılır. `List<T>` sorgu sonuçlarında, `Dictionary<TKey,TValue>` parametrelerde ve saatlik tahminlerde etkin kullanılır. |
 | İlişkili veritabanı | `Sahalar (1) → Rezervasyonlar (N) ← Musteriler (1)`. Her bağlantıda foreign key denetimi açıktır. İlk şema ve örnek kayıtlar aynı işlemde oluşturulur. Ücretler tam sayı kuruş olarak saklanır. Bir müşteri hesabının `Kullanicilar.MusteriId` alanı kendi müşteri kaydına bağlıdır. |
 | Services ve arayüz | Rezervasyon ücreti, öneri ve HTTP asistanı hizmet katmanındadır. DevExpress WXI teması, `AccordionControl`, `NavigationFrame`, `GridControl`, `LookUpEdit`, `DateEdit`, `ComboBoxEdit`, `TextEdit`, `SpinEdit` ve `SimpleButton` kontrolleri kullanılır. Dock ve tablo düzeni boyutlandırmayı, işlem sınırlarındaki `try/catch` ve `XtraMessageBox` hata bildirimini sağlar. |
+
+## Otomatik testler
+
+Kurulumdan sonra depo kökünde PowerShell açın. Hızlı kontrol için ilk komutu, arayüz dahil tüm kontroller için ikinci komutu çalıştırın.
+
+```powershell
+.\Tests\Run.ps1
+.\Tests\Run.ps1 -Full
+```
+
+| Test grubu | Kontrol sayısı | Kapsam |
+| --- | ---: | --- |
+| Hızlı | 27 | ML.NET önerileri, veritabanı geçişi, abonelik, PDF ve Excel çıktıları |
+| Setup | 8 | İlk yönetici, telefon doğrulama ve giriş |
+| Subscription | 7 | Paket seçimi, test ödemesi ve yönetici işlemleri |
+| Notification | 18 | Rezervasyon bildirimleri, okunma durumu ve işlem geri alma |
+| Workflow | 136 | Rol yetkileri, saha durumu, maçlar, parola kurtarma ve arayüz |
+| Price | 21 | Kayıt işlemleri, abonelik indirimi, tarife değişikliği ve eski fiyatla kaydı engelleme |
+
+Tam çalıştırma hızlı grubu da içerir. Toplam 217 kontrol ayrı ayrı sayılır. WinForms testleri için etkileşimli Windows oturumunu açık tutun. DevExpress deneme bilgi penceresi açılırsa kapatın. Testler örnek verilerle geçici SQLite dosyaları oluşturur ve gerçek ödeme yapmaz. Başarılı kontroller `PASS` ile gösterilir. Hata olursa betik durur ve başarısız grubu bildirir.
 
 ## Hızlı deneme
 
