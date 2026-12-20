@@ -28,7 +28,7 @@ namespace HalisahaRezervasyon.Services
 
     internal static class RaporService
     {
-        public static void Kaydet(string yol, string filtre, List<RaporSatiri> liste)
+        public static void Kaydet(string yol, string filtre, List<RaporSatiri> liste, bool pdf = false)
         {
             if (liste.Count == 0) throw new InvalidOperationException("Maç listesi boş.");
             var gecici = Path.Combine(Path.GetDirectoryName(yol), Path.GetRandomFileName());
@@ -36,8 +36,10 @@ namespace HalisahaRezervasyon.Services
             {
                 using (var kitap = new Workbook())
                 {
+                    kitap.Options.Culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
                     Doldur(kitap.Worksheets[0], filtre, liste);
-                    kitap.SaveDocument(gecici, DocumentFormat.Xlsx);
+                    if (pdf) kitap.ExportToPdf(gecici);
+                    else kitap.SaveDocument(gecici, DocumentFormat.Xlsx);
                 }
                 if (File.Exists(yol)) File.Replace(gecici, yol, null);
                 else File.Move(gecici, yol);
@@ -99,6 +101,8 @@ namespace HalisahaRezervasyon.Services
             sayfa.Range["I4:I" + son].NumberFormat = "#,##0.00";
             sayfa.Range["D4:E" + r].Alignment.WrapText = true;
             sayfa.Rows.AutoFit(3, r - 1);
+            for (int i = 3; i < r; i++)
+                if (sayfa.Rows[i].Height < 82) sayfa.Rows[i].Height = 82;
             sayfa.Range["A" + son + ":H" + son].Merge();
             sayfa.Range["A" + son + ":I" + son].FillColor = acik;
             sayfa.Range["A" + son + ":I" + son].Font.Bold = true;
@@ -106,6 +110,13 @@ namespace HalisahaRezervasyon.Services
             sayfa.Cells[r, 8].Value = (double)liste.Where(x => x.Durum != "Askıda").Sum(x => x.Mac.ToplamUcret);
             sayfa.AutoFilter.Apply(sayfa.Range["A3:I" + r]);
             sayfa.FreezeRows(2);
+            sayfa.ActiveView.Orientation = PageOrientation.Landscape;
+            sayfa.ActiveView.PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4;
+            sayfa.PrintOptions.FitToPage = true;
+            sayfa.PrintOptions.FitToWidth = 1;
+            sayfa.PrintOptions.FitToHeight = 0;
+            sayfa.PrintOptions.PrintTitles.SetRows(0, 2);
+            sayfa.HeaderFooterOptions.OddFooter.Right = "Sayfa &P / &N";
         }
     }
 }

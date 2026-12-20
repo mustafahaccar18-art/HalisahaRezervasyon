@@ -126,6 +126,6 @@ Yapılandırılmış sağlayıcılar **Yapay Zeka Asistanı** ekranında seçile
 
 ## Rezervasyon raporları
 
-Yönetici hesabıyla **Rezervasyonlar** ekranını açın. Maç durumunu seçin, gerekirse arama ve sütun filtreleriyle listeyi daraltın. **Excel raporu** düğmesi ekrandaki listeyi seçtiğiniz konuma XLSX olarak kaydeder. Excel kurulumu gerekmez. Tarih, tutar ve ekipman adetleri sayısal olarak saklanır. Raporun altındaki toplam dışa aktarma anındaki rezervasyon bedelidir. Askıdaki maçlar toplama katılmaz. Ödemeler test amaçlıdır.
+Yönetici hesabıyla **Rezervasyonlar** ekranını açın. Maç durumunu seçin, gerekirse arama ve sütun filtreleriyle listeyi daraltın. **Excel raporu** düğmesi ekrandaki listeyi seçtiğiniz konuma XLSX olarak kaydeder. **PDF raporu** aynı listeyi yatay A4 düzeninde kaydeder. Her sayfada sütun başlıkları ve sayfa numarası yer alır. Excel kurulumu gerekmez. DevExpress deneme sürümü PDF’ye lisans uyarısı, Excel’e ek bir sayfa koyabilir. Tarih, tutar ve ekipman adetleri sayısal olarak saklanır. Raporun altındaki toplam dışa aktarma anındaki rezervasyon bedelidir. Askıdaki maçlar toplama katılmaz. Ödemeler test amaçlıdır.
 
 Raporlar müşteri adı içerir. Dosyaları depo dışında yetkili bir klasöre kaydedin.

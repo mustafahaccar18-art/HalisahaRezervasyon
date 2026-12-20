@@ -84,15 +84,17 @@ namespace HalisahaRezervasyon
 
         private Control RaporAraclari()
         {
-            var panel = Arayuz.Duzen(2, 1);
+            var panel = Arayuz.Duzen(3, 1);
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140));
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140));
             panel.Controls.Add(Etiket("Filtrelenen listeyi kaydet"), 0, 0);
-            panel.Controls.Add(Dugme("Excel raporu", RaporKaydet), 1, 0);
+            panel.Controls.Add(Dugme("Excel raporu", () => RaporKaydet(false)), 1, 0);
+            panel.Controls.Add(Dugme("PDF raporu", () => RaporKaydet(true)), 2, 0);
             return panel;
         }
 
-        private void RaporKaydet()
+        private void RaporKaydet(bool pdf)
         {
             AdminGerekli();
             var satirlar = Enumerable.Range(0, rezervasyonTablosu.DataRowCount)
@@ -101,13 +103,16 @@ namespace HalisahaRezervasyon
             if (satirlar.Count == 0) throw new InvalidOperationException("Rapora eklenecek maç bulunamadı.");
             using (var secim = new SaveFileDialog
             {
-                Filter = "Excel çalışma kitabı|*.xlsx",
+                Filter = pdf ? "PDF belgesi|*.pdf" : "Excel çalışma kitabı|*.xlsx",
                 FileName = $"Rezervasyonlar-{DateTime.Now:yyyyMMdd-HHmm}",
                 AddExtension = true, OverwritePrompt = true
             })
             {
                 if (secim.ShowDialog(this) != DialogResult.OK) return;
-                RaporService.Kaydet(secim.FileName, macFiltresi.Text, satirlar);
+                var uzanti = pdf ? ".pdf" : ".xlsx";
+                if (!string.Equals(System.IO.Path.GetExtension(secim.FileName), uzanti, StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Dosya uzantısı " + uzanti + " olmalıdır.");
+                RaporService.Kaydet(secim.FileName, macFiltresi.Text, satirlar, pdf);
                 DurumYaz("Rapor kaydedildi · " + secim.FileName);
             }
         }

@@ -70,6 +70,10 @@ namespace HalisahaRezervasyon
                     "19:00–20:00", mac.Askida ? "Askıda" : "Yaklaşan"));
             }
             RaporService.Kaydet(yol, "Tüm maçlar", maclar);
+            var pdf = Path.ChangeExtension(yol, ".pdf");
+            RaporService.Kaydet(pdf, "Tüm maçlar", maclar, true);
+            using (var okuyucu = File.OpenText(pdf))
+                Dogrula(okuyucu.ReadLine().StartsWith("%PDF-"), "PDF belgesi");
             using (var kitap = new Workbook())
             {
                 kitap.LoadDocument(yol, DocumentFormat.Xlsx);
