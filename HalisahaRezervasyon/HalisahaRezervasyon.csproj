@@ -17,7 +17,7 @@
     <Reference Include="System.Security" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Web.Extensions" />
-    <Reference Include="DevExpress.Data.v26.1;DevExpress.Data.Desktop.v26.1;DevExpress.Drawing.v26.1;DevExpress.Printing.v26.1.Core;DevExpress.Sparkline.v26.1.Core;DevExpress.Utils.v26.1;DevExpress.XtraBars.v26.1;DevExpress.XtraEditors.v26.1;DevExpress.XtraGrid.v26.1">
+    <Reference Include="DevExpress.Docs.v26.1;DevExpress.Spreadsheet.v26.1.Core;DevExpress.Office.v26.1.Core;DevExpress.Data.v26.1;DevExpress.Data.Desktop.v26.1;DevExpress.Drawing.v26.1;DevExpress.Printing.v26.1.Core;DevExpress.Sparkline.v26.1.Core;DevExpress.Utils.v26.1;DevExpress.XtraBars.v26.1;DevExpress.XtraEditors.v26.1;DevExpress.XtraGrid.v26.1">
       <HintPath>$(DevExpressDir)\%(Identity).dll</HintPath>
       <Private>true</Private>
     </Reference>

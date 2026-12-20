@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using System.IO;
+using DevExpress.Spreadsheet;
 using System.Collections.Generic;
 using HalisahaRezervasyon.Services;
 using HalisahaRezervasyon.Interfaces;
@@ -49,9 +51,33 @@ namespace HalisahaRezervasyon
                     x.Baslangic.Hours != 9 && x.Yogunluk >= 0 && x.Yogunluk <= 1), "Müsaitlik ve tahmin");
                 liste.Add(Mac(1, 10));
                 Dogrula(servis.TahminEt(yarin).Sahalar.All(x => x.Baslangic.Hours != 10), "Yeni rezervasyon");
+                RaporKontrol();
                 return 0;
             }
             catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
+
+        private static void RaporKontrol()
+        {
+            var yol = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Kontrol.xlsx");
+            var maclar = new List<RaporSatiri>();
+            for (int i = 0; i < 60; i++)
+            {
+                var mac = Mac(i, 19);
+                mac.Id = i + 1;
+                mac.Askida = i == 1;
+                maclar.Add(new RaporSatiri(mac, "Çınar Sahası", i == 0 ? "=1+2" : "Örnek Müşteri",
+                    "19:00–20:00", mac.Askida ? "Askıda" : "Yaklaşan"));
+            }
+            RaporService.Kaydet(yol, "Tüm maçlar", maclar);
+            using (var kitap = new Workbook())
+            {
+                kitap.LoadDocument(yol, DocumentFormat.Xlsx);
+                var hucre = kitap.Worksheets[0].Cells;
+                Dogrula(hucre["B4"].Value.DateTimeValue == DateTime.Today && hucre["D4"].Value.TextValue == "Çınar Sahası", "Excel tarih ve Türkçe");
+                Dogrula(hucre["E4"].Value.TextValue == "=1+2" && !hucre["E4"].HasFormula, "Excel metin güvenliği");
+                Dogrula(hucre["I64"].Value.NumericValue == 59 * 1245.50, "Askıdaki maç hariç toplam");
+            }
         }
 
         private static Rezervasyon Mac(int gun, int saat) => new Rezervasyon(1, 1, DateTime.Today.AddDays(gun),

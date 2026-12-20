@@ -69,7 +69,7 @@ namespace HalisahaRezervasyon
             macFiltresi.Properties.TextEditStyle = TextEditStyles.DisableTextEditor;
             macFiltresi.SelectedIndex = 0;
             macFiltresi.Dock = DockStyle.Fill;
-            rezervasyonTablosu = ListePaneli(sayfa, "Rezervasyonlar", 1, ekIslem: macFiltresi);
+            rezervasyonTablosu = ListePaneli(sayfa, "Rezervasyonlar", 1, ekIslem: macFiltresi, altIslem: RaporAraclari());
             macFiltresi.SelectedIndexChanged += (sender, e) => IslemYap(() => MacListeleriniGuncelle(DateTime.Now));
             RezervasyonSutunlariniEkle(rezervasyonTablosu, true);
             rezervasyonTablosu.RowClick += (sender, e) => IslemYap(() =>
@@ -80,6 +80,36 @@ namespace HalisahaRezervasyon
 
             foreach (var alan in new BaseEdit[] { sahaSec, musteriSec, macTarihi, baslangic, bitis, krampon, eldiven })
                 alan.EditValueChanged += (sender, e) => IslemYap(FiyatOnizlemesiniYenile);
+        }
+
+        private Control RaporAraclari()
+        {
+            var panel = Arayuz.Duzen(2, 1);
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            panel.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 140));
+            panel.Controls.Add(Etiket("Filtrelenen listeyi kaydet"), 0, 0);
+            panel.Controls.Add(Dugme("Excel raporu", RaporKaydet), 1, 0);
+            return panel;
+        }
+
+        private void RaporKaydet()
+        {
+            AdminGerekli();
+            var satirlar = Enumerable.Range(0, rezervasyonTablosu.DataRowCount)
+                .Select(i => rezervasyonTablosu.GetRow(i)).OfType<RezervasyonSatiri>()
+                .Select(x => new RaporSatiri(x.Kayit, x.Saha, x.Musteri, x.Saatler, x.Durum)).ToList();
+            if (satirlar.Count == 0) throw new InvalidOperationException("Rapora eklenecek maç bulunamadı.");
+            using (var secim = new SaveFileDialog
+            {
+                Filter = "Excel çalışma kitabı|*.xlsx",
+                FileName = $"Rezervasyonlar-{DateTime.Now:yyyyMMdd-HHmm}",
+                AddExtension = true, OverwritePrompt = true
+            })
+            {
+                if (secim.ShowDialog(this) != DialogResult.OK) return;
+                RaporService.Kaydet(secim.FileName, macFiltresi.Text, satirlar);
+                DurumYaz("Rapor kaydedildi · " + secim.FileName);
+            }
         }
 
         private static void SpinHazirla(SpinEdit alan, int min, int max, int artis)

@@ -396,7 +396,7 @@ namespace HalisahaRezervasyon
         }
 
         private GridView ListePaneli(TableLayoutPanel sayfa, string baslik, int sutun, int satir = 0,
-            Control ekIslem = null)
+            Control ekIslem = null, Control altIslem = null)
         {
             var panel = Arayuz.Duzen(1, 2);
             Arayuz.SabitSatir(panel, 48);
@@ -413,6 +413,12 @@ namespace HalisahaRezervasyon
             panel.Controls.Add(ust, 0, 0);
             var view = TabloOlustur();
             panel.Controls.Add(AramaliTablo(view), 0, 1);
+            if (altIslem != null)
+            {
+                panel.RowCount++;
+                Arayuz.SabitSatir(panel, 46);
+                panel.Controls.Add(altIslem, 0, 2);
+            }
             sayfa.Controls.Add(Arayuz.KartOlustur(panel, new Padding(14, 9, 14, 12)), sutun, satir);
             return view;
         }

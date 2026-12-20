@@ -5,7 +5,7 @@ Halısaha işletmelerinin saha, müşteri ve maç kayıtlarını Windows üzerin
 ## Kurulum ve çalıştırma
 
 1. Windows'a **.NET Framework 4.8 çalışma zamanı ve Developer Pack** ile güncel bir .NET SDK veya Visual Studio'nun **.NET masaüstü geliştirme** iş yükünü kurun.
-2. **DevExpress WinForms 26.1** bileşenlerini uygun lisansla kurun. Proje ve derleme DevExpress **26.1.5** ile doğrulandı. Varsayılan DLL dizini `C:\Program Files\DevExpress 26.1\Components\Bin\Framework`.
+2. **DevExpress WinForms ve Office File API 26.1** bileşenlerini uygun lisansla kurun. Proje ve derleme DevExpress **26.1.5** ile doğrulandı. Varsayılan DLL dizini `C:\Program Files\DevExpress 26.1\Components\Bin\Framework`.
 3. Çözüm kökünde şu komutları çalıştırın veya `HalisahaRezervasyon.sln` dosyasını Visual Studio'da açıp F5'e basın.
 
 ```powershell
@@ -123,3 +123,9 @@ Yapılandırılmış sağlayıcılar **Yapay Zeka Asistanı** ekranında seçile
 4. Asistana “Yarın 19:00 müsait mi?” yazın. Yanıtın seçilen tarihe ve mevcut rezervasyonlara göre verildiğini kontrol edin.
 
 `.gitignore` derleme çıktılarını, Visual Studio oturum dosyalarını, yerel SQLite verilerini ve anahtar ayar dosyasını hariç tutar.
+
+## Rezervasyon raporları
+
+Yönetici hesabıyla **Rezervasyonlar** ekranını açın. Maç durumunu seçin, gerekirse arama ve sütun filtreleriyle listeyi daraltın. **Excel raporu** düğmesi ekrandaki listeyi seçtiğiniz konuma XLSX olarak kaydeder. Excel kurulumu gerekmez. Tarih, tutar ve ekipman adetleri sayısal olarak saklanır. Raporun altındaki toplam dışa aktarma anındaki rezervasyon bedelidir. Askıdaki maçlar toplama katılmaz. Ödemeler test amaçlıdır.
+
+Raporlar müşteri adı içerir. Dosyaları depo dışında yetkili bir klasöre kaydedin.
