@@ -1,1 +1,1 @@
-<Project><ItemGroup><Compile Include="$(MSBuildThisFileDirectory)Check.cs" /></ItemGroup></Project>
+<Project><ItemGroup><Compile Include="$(MSBuildThisFileDirectory)Check.cs;$(MSBuildThisFileDirectory)Ui\*.cs" /></ItemGroup></Project>

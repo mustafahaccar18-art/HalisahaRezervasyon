@@ -29,8 +29,9 @@ namespace HalisahaRezervasyon
         }
 
         [STAThread]
-        private static int Main()
+        private static int Main(string[] args)
         {
+            if (args.Length > 0) return UiTests.Run(args.Single());
             try
             {
                 var sahalar = new Veri<Saha> {
