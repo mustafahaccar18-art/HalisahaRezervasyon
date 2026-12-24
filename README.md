@@ -157,3 +157,15 @@ Tam çalıştırma hızlı grubu da içerir. Toplam 217 kontrol ayrı ayrı say�
 Yönetici hesabıyla **Rezervasyonlar** ekranını açın. Maç durumunu seçin, gerekirse arama ve sütun filtreleriyle listeyi daraltın. **Excel raporu** düğmesi ekrandaki listeyi seçtiğiniz konuma XLSX olarak kaydeder. **PDF raporu** aynı listeyi yatay A4 düzeninde kaydeder. Her sayfada sütun başlıkları ve sayfa numarası yer alır. Excel kurulumu gerekmez. DevExpress deneme sürümü PDF’ye lisans uyarısı, Excel’e ek bir sayfa koyabilir. Tarih, tutar ve ekipman adetleri sayısal olarak saklanır. Raporun altındaki toplam dışa aktarma anındaki rezervasyon bedelidir. Askıdaki maçlar toplama katılmaz. Ödemeler test amaçlıdır.
 
 Raporlar müşteri adı içerir. Dosyaları depo dışında yetkili bir klasöre kaydedin.
+
+## ML.NET canlı demosu
+
+Windows'ta **Demo klasöründeki Baslat.cmd** dosyasına çift tıklayın. İlk çalıştırmada yukarıdaki .NET ve DevExpress geliştirme ortamıyla ayrı bir demo derlemesi hazırlanır. Sonraki açılışlar bu derlemeyi kullanır. Kod değişirse güncel sürümü derlemek için proje kökünde şu komutu çalıştırın.
+
+```powershell
+dotnet build HalisahaRezervasyon/HalisahaRezervasyon.csproj -c Release "-p:CustomAfterMicrosoftCommonTargets=$PWD\Demo\Demo.targets" -p:StartupObject=HalisahaRezervasyon.Demo -p:AssemblyName=HalisahaDemo -p:OutputPath=bin/Demo/
+```
+
+Asistan yarının önerileriyle açılır. “ML.NET · 30 geçmiş maç” satırını ve yoğun saatler listesinin başındaki 19.00’u gösterin. Son 30 günün her birinde bir saha 19.00’da doludur. Yarın 19.00’da üç sahada da maç vardır. Asistan 12 uygun seçenek sunar. Bir öneriye çift tıklayarak rezervasyon formuna geçebilirsiniz.
+
+Demo her açılışta geçici bir SQLite dosyasında örnek kayıtlar oluşturur. Normal kapanışta bu kayıtları temizler. Asıl veritabanı değişmez. Bu örnek modelin çalışmasını gösterir. Gerçek müşterilerde tahmin doğruluğunu ölçmez.
