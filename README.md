@@ -6,7 +6,7 @@ Halısaha işletmelerinin saha, müşteri ve maç kayıtlarını Windows üzerin
 
 [Setup.exe](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.0.0/Setup.exe) uygulamayı kaynak koddan derler. Kurulum için aşağıdaki .NET ve DevExpress bileşenleri gerekir. [Kurulum kılavuzu](docs/OKU-BENI.txt) ve [tüm dosyaları içeren ZIP](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.0.0/Halisaha-Teslim.zip) birlikte kullanılabilir.
 
-[28 sayfalık PDF raporu](docs/Halisaha-Proje-Raporu.pdf), [Word raporu](docs/Halisaha-Proje-Raporu.docx) ve [örnek maç raporu](docs/Ornek-Rapor.pdf) herkese açık sürümlerdir. [Diyagramlar](docs/) klasöründe Gantt çizelgesi, beş UML diyagramı ve ER şeması bulunur.
+Teslim ZIP’inde [12 slaytlık PowerPoint sunumu](docs/Halisaha-Sunumu.pptx) da yer alır. [28 sayfalık PDF raporu](docs/Halisaha-Proje-Raporu.pdf), [Word raporu](docs/Halisaha-Proje-Raporu.docx) ve [örnek maç raporu](docs/Ornek-Rapor.pdf) herkese açık sürümlerdir. [Diyagramlar](docs/) klasöründe Gantt çizelgesi, beş UML diyagramı ve ER şeması bulunur.
 
 ## Kurulum ve çalıştırma
 
