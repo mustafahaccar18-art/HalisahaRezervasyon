@@ -4,9 +4,9 @@ Halısaha işletmelerinin saha, müşteri ve maç kayıtlarını Windows üzerin
 
 ## Kurulum paketi ve proje raporu
 
-[Setup.exe](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.0.0/Setup.exe) uygulamayı kaynak koddan derler. Kurulum için aşağıdaki .NET ve DevExpress bileşenleri gerekir. [Kurulum kılavuzu](docs/OKU-BENI.txt) ve [tüm dosyaları içeren ZIP](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.0.0/Halisaha-Teslim.zip) birlikte kullanılabilir.
+[Setup.exe](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.1.0/Setup.exe) uygulamayı kaynak koddan derler. Kurulum için aşağıdaki .NET ve DevExpress bileşenleri gerekir. [Kurulum kılavuzu](docs/OKU-BENI.txt) ve [tüm dosyaları içeren ZIP](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.1.0/Halisaha-Teslim.zip) birlikte kullanılabilir.
 
-Teslim ZIP’inde [12 slaytlık PowerPoint sunumu](docs/Halisaha-Sunumu.pptx) da yer alır. [28 sayfalık PDF raporu](docs/Halisaha-Proje-Raporu.pdf), [Word raporu](docs/Halisaha-Proje-Raporu.docx) ve [örnek maç raporu](docs/Ornek-Rapor.pdf) herkese açık sürümlerdir. [Diyagramlar](docs/) klasöründe Gantt çizelgesi, beş UML diyagramı ve ER şeması bulunur.
+Teslim ZIP’inde [14 slaytlık PowerPoint sunumu](docs/Halisaha-Sunumu.pptx) da yer alır. [30 sayfalık PDF raporu](docs/Halisaha-Proje-Raporu.pdf), [Word raporu](docs/Halisaha-Proje-Raporu.docx) ve [örnek maç raporu](docs/Ornek-Rapor.pdf) herkese açık sürümlerdir. [Diyagramlar](docs/) klasöründe Gantt çizelgesi, beş UML diyagramı ve ER şeması bulunur.
 
 ## Kurulum ve çalıştırma
 
@@ -52,8 +52,16 @@ Müşteri rezervasyon yaptığında, maçını taşıdığında veya iptal etti�
 
 | Rol | Ekranlar ve işlemler |
 | --- | --- |
-| Admin | **Genel Bakış**, **Rezervasyonlar**, **Saha Yönetimi**, **Müşteri Yönetimi**, **Yapay Zeka Asistanı**. Rezervasyonlar ekranı yaklaşan ve devam eden maçlarla açılır. Bitiş saatinde maç otomatik olarak **Tamamlananlar** listesine geçer. **Tüm maçlar** geçmişi de gösterir. Genel Bakış toplam rezervasyon tutarı geçmiş maçları da içerir. Yönetici tüm rezervasyonları yönetebilir, saha ekleyebilir, tarife ve müşteri kaydı güncelleyebilir. |
+| Admin | **Genel Bakış**, **Rezervasyonlar**, **Saha Yönetimi**, **Müşteri Yönetimi**, **Yapay Zeka Asistanı**, **Maç Takvimi**, **Grafikler**. Rezervasyonlar ekranı yaklaşan ve devam eden maçlarla açılır. Bitiş saatinde maç otomatik olarak **Tamamlananlar** listesine geçer. **Tüm maçlar** geçmişi de gösterir. Genel Bakış toplam rezervasyon tutarı geçmiş maçları da içerir. Yönetici tüm rezervasyonları yönetebilir, saha ekleyebilir, tarife ve müşteri kaydı güncelleyebilir. |
 | Müşteri | **Saha rezervasyonu** ekranında müsait saat seçer. **Rezervasyonlarım** sayfasında kendi kayıtlarını görüntüler, süresi uygunsa iptal eder veya başka saate taşır. **Yapay Zeka Asistanı** üzerinden soru sorar ve müsait saat önerileri alır. |
+
+### Maç takvimi ve grafikler
+
+Yönetici, **Maç Takvimi** ekranında günlük veya haftalık programı açabilir, tek saha seçebilir ve **Yenile** ile güncel maçları görebilir. DevExpress SchedulerControl üzerindeki maçlar yalnızca görüntülenir. Saat veya saha değişikliği için **Rezervasyonlar** ekranını kullanın.
+
+**Grafikler** ekranındaki iki DevExpress ChartControl, seçilen ay ile önceki beş ayın rezervasyon tutarlarını ve seçilen ayda aktif sahaların doluluk oranlarını gösterir. Doluluk, ayrılan saatlerin ayın gün sayısı × 24 saate bölünmesiyle hesaplanır. Askıdaki maçlar takvim ve grafiklerin dışında kalır. Tutarlar test rezervasyonlarına aittir.
+
+### Genel bakış
 
 Yönetici özet kartları askıdaki maçlar hariç kayıtlı maçların sayısını ve toplam rezervasyon tutarını, aktif saha sayısını ve en çok tercih edilen başlangıç saat dilimini gösterir. Alt bölümde yaklaşan maçlar ve son 30 günün en yoğun saatleri bulunur. Tablolarda arama, otomatik sütun genişliği ve özet alt satırı bulunur. Admin, bir satıra tıklayarak düzenleme formunu doldurabilir. Bir müşteri hesabına veya rezervasyona bağlı kayıt silinmeye karşı korunur.
 
@@ -144,10 +152,10 @@ Kurulumdan sonra depo kökünde PowerShell açın. Hızlı kontrol için ilk kom
 | Setup | 8 | İlk yönetici, telefon doğrulama ve giriş |
 | Subscription | 7 | Paket seçimi, test ödemesi ve yönetici işlemleri |
 | Notification | 18 | Rezervasyon bildirimleri, okunma durumu ve işlem geri alma |
-| Workflow | 136 | Rol yetkileri, saha durumu, maçlar, parola kurtarma ve arayüz |
+| Workflow | 141 | Rol yetkileri, saha durumu, maçlar, parola kurtarma, takvim ve grafikler |
 | Price | 21 | Kayıt işlemleri, abonelik indirimi, tarife değişikliği ve eski fiyatla kaydı engelleme |
 
-Tam çalıştırma hızlı grubu da içerir. Toplam 217 kontrol ayrı ayrı sayılır. WinForms testleri için etkileşimli Windows oturumunu açık tutun. DevExpress deneme bilgi penceresi açılırsa kapatın. Testler örnek verilerle geçici SQLite dosyaları oluşturur ve gerçek ödeme yapmaz. Başarılı kontroller `PASS` ile gösterilir. Hata olursa betik durur ve başarısız grubu bildirir.
+Tam çalıştırma hızlı grubu da içerir. Toplam 222 kontrol ayrı ayrı sayılır. WinForms testleri için etkileşimli Windows oturumunu açık tutun. DevExpress deneme bilgi penceresi açılırsa kapatın. Testler örnek verilerle geçici SQLite dosyaları oluşturur ve gerçek ödeme yapmaz. Başarılı kontroller `PASS` ile gösterilir. Hata olursa betik durur ve başarısız grubu bildirir.
 
 ## Hızlı deneme
 

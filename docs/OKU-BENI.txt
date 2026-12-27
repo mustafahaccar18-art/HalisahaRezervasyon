@@ -9,4 +9,6 @@ YMH219, Aralık 2026
 6. Kaynak-Kod.zip dosyasını ayrı bir klasöre çıkarın. Visual Studio 2026 ve .NET masaüstü geliştirme iş yüküyle HalisahaRezervasyon.sln çözümünü açın. Yapay zekâ demosu için Demo\Baslat.cmd dosyasını çalıştırın. Örnek veriler geçicidir.
 7. Kurulumu yeniden üretmek için kaynak klasöründe PowerShell ile .\Kurulum\Derle.ps1 komutunu kullanın. Dosyalar.txt uygulamanın paketlenecek kaynaklarını listeler. Çıktı Teslim\Setup.exe dosyasıdır. Git gerekmez.
 
+8. Yönetici hesabıyla giriş yapın. Sol menüde Yapay Zeka Asistanı altında Maç Takvimi ve Grafikler bulunur. Maç Takvimi ekranında saha ve gün seçin. Grafikler ekranında oklarla ay değiştirin. Bu ekranlar raporun 21–22. sayfalarında ve sunumun 11–12. slaytlarında açıklanır.
+
 Kurulum sihirbazı dijital imzalı değildir. DevExpress deneme DLL’leri, kişisel veritabanı ve kullanıcı parolaları pakete dahil edilmemiştir. Örnek PDF, değerlendirme sürümünün uyarısını içerir. Ödemeler test amaçlıdır.
