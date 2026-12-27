@@ -1,0 +1,12 @@
+﻿Halı Saha Rezervasyon Sistemi
+YMH219, Aralık 2026
+
+1. ZIP dosyasını klasöre çıkarın. Setup.exe dosyasını açın ve Kur düğmesine basın.
+2. Kurulum kaynak koddan yerel derleme yapar. 64 bit Windows, x64 .NET SDK, .NET Framework 4.8 Developer Pack ve geçerli kullanım hakkıyla kurulu DevExpress WinForms ve Office File API 26.1 gerekir. DevExpress bileşenlerinin konumu C:\Program Files\DevExpress 26.1\Components\Bin\Framework olmalıdır. NuGet paketleri yerelde yoksa internet gerekir.
+3. Kurulum sonunda Aç düğmesine basın. Yeni kullanıcı ilk açılışta yönetici parolasını belirler. Daha sonra Başlat menüsündeki Halı Saha Rezervasyon kısayolunu kullanın.
+4. Uygulama %LOCALAPPDATA%\Programs\HalisahaRezervasyon dizinine kurulur. Yeni kurulumlar önceki dizinin üzerine yazmaz. Derleme ayrıntıları kurulum.log dosyasındadır.
+5. Yalnızca ilgili sürümü kaldırmak için uygulamayı kapatın. Başlat menüsü kısayolunun hedefindeki Uygulama veya Uygulama-N klasörünü ve o kısayolu kaldırın. Kullanıcı kayıtları ayrı bir dizindedir. %LOCALAPPDATA%\HalisahaRezervasyon\halisaha.db dosyasını koruyun.
+6. Kaynak-Kod.zip dosyasını ayrı bir klasöre çıkarın. Visual Studio 2026 ve .NET masaüstü geliştirme iş yüküyle HalisahaRezervasyon.sln çözümünü açın. Yapay zekâ demosu için Demo\Baslat.cmd dosyasını çalıştırın. Örnek veriler geçicidir.
+7. Kurulumu yeniden üretmek için kaynak klasöründe PowerShell ile .\Kurulum\Derle.ps1 komutunu kullanın. Dosyalar.txt uygulamanın paketlenecek kaynaklarını listeler. Çıktı Teslim\Setup.exe dosyasıdır. Git gerekmez.
+
+Kurulum sihirbazı dijital imzalı değildir. DevExpress deneme DLL’leri, kişisel veritabanı ve kullanıcı parolaları pakete dahil edilmemiştir. Örnek PDF, değerlendirme sürümünün uyarısını içerir. Ödemeler test amaçlıdır.

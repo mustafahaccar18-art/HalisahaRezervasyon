@@ -2,6 +2,12 @@
 
 Halısaha işletmelerinin saha, müşteri ve maç kayıtlarını Windows üzerinden yönetmesini sağlayan C# WinForms dönem projesi. Rezervasyonlar SQLite veritabanında tutulur. DevExpress arayüzü, maç sayısını ve toplam rezervasyon tutarını gösterir ve geçmiş maçlardan müsait saat önerileri üretir.
 
+## Kurulum paketi ve proje raporu
+
+[Setup.exe](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.0.0/Setup.exe) uygulamayı kaynak koddan derler. Kurulum için aşağıdaki .NET ve DevExpress bileşenleri gerekir. [Kurulum kılavuzu](docs/OKU-BENI.txt) ve [tüm dosyaları içeren ZIP](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.0.0/Halisaha-Teslim.zip) birlikte kullanılabilir.
+
+[28 sayfalık PDF raporu](docs/Halisaha-Proje-Raporu.pdf), [Word raporu](docs/Halisaha-Proje-Raporu.docx) ve [örnek maç raporu](docs/Ornek-Rapor.pdf) herkese açık sürümlerdir. [Diyagramlar](docs/) klasöründe Gantt çizelgesi, beş UML diyagramı ve ER şeması bulunur.
+
 ## Kurulum ve çalıştırma
 
 1. Windows'a **.NET Framework 4.8 çalışma zamanı ve Developer Pack** ile güncel bir .NET SDK veya Visual Studio'nun **.NET masaüstü geliştirme** iş yükünü kurun.
