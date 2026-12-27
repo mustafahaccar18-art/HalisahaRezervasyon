@@ -14,6 +14,8 @@ HalisahaRezervasyon/Form1.AdminBildirimleri.cs
 HalisahaRezervasyon/Form1.Asistan.cs
 HalisahaRezervasyon/Form1.Bildirimler.cs
 HalisahaRezervasyon/Form1.Dashboard.cs
+HalisahaRezervasyon/Form1.Grafikler.cs
+HalisahaRezervasyon/Form1.Takvim.cs
 HalisahaRezervasyon/Form1.Designer.cs
 HalisahaRezervasyon/Form1.MusteriRezervasyonu.cs
 HalisahaRezervasyon/Form1.Rezervasyon.cs

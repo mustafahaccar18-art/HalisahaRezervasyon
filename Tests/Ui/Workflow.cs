@@ -335,6 +335,27 @@ namespace HalisahaRezervasyon
             using (var f = new Form1(database, Path.Combine(test, "assistant.local.ini"), admin))
             {
                 f.Show();
+                Invoke(f, "SayfayaGit", Field<NavigationPage>(f, "takvimSayfasi"));
+                Application.DoEvents();
+                var takvim = Field<DevExpress.XtraScheduler.SchedulerControl>(f, "takvim");
+                Check(takvim.DataStorage.Appointments.Count == 3, "Calendar lists all three games");
+                takvim.ActiveViewType = DevExpress.XtraScheduler.SchedulerViewType.Day;
+                takvim.Start = gun;
+                Invoke(f, "SayfayaGit", Field<NavigationPage>(f, "takvimSayfasi"));
+                Check(takvim.DataStorage.Appointments.Count == 3 && takvim.Start.Date == gun,
+                    "Refreshing preserves the selected day without duplicates");
+                Invoke(f, "SayfayaGit", Field<NavigationPage>(f, "grafikSayfasi"));
+                Invoke(f, "GrafikleriYenile", gun);
+                Application.DoEvents();
+                var aylik = Field<DevExpress.XtraCharts.Series>(f, "tutarlar");
+                var doluluk = Field<DevExpress.XtraCharts.Series>(f, "doluluklar");
+                Check(aylik.Points.Count == 6 && aylik.Points[5].Values[0] == (double)adminRez.Listele().Sum(r => r.ToplamUcret),
+                    "Chart includes selected month's reservation amounts");
+                Check(doluluk.Points.Cast<DevExpress.XtraCharts.SeriesPoint>().Any(p =>
+                    p.Argument == saha.Ad && Math.Abs(p.Values[0] - 300d / (31 * 24)) < 0.00001),
+                    "Occupancy uses actual hours in the month");
+                Invoke(f, "GrafikleriYenile", gun.AddMonths(-1));
+                Check(aylik.Points[5].Values[0] == 0, "Empty month has zero reservation amount");
                 Invoke(f, "SayfayaGit", Field<NavigationFrame>(f, "sayfalar").Pages[1]);
                 Application.DoEvents();
                 var grid = Field<GridView>(f, "rezervasyonTablosu");

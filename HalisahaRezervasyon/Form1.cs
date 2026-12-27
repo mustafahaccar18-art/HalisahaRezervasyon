@@ -64,6 +64,8 @@ namespace HalisahaRezervasyon
                 SahaSayfasiniKur();
                 MusteriSayfasiniKur();
                 AsistanSayfasiniKur();
+                TakvimKur();
+                GrafikleriKur();
                 ListeleriYenile();
                 RezervasyonFormunuTemizle();
                 SahaFormunuTemizle();
@@ -270,7 +272,7 @@ namespace HalisahaRezervasyon
                 musteriMenusu.Controls.Add(secenek);
                 return sayfa;
             }
-            var simgeler = new[] { "\uE80F", "\uE787", "\uE809", "\uE716", "\uE8BD" };
+            var simgeler = new[] { "\uE80F", "\uE787", "\uE809", "\uE716", "\uE8BD", "\uE8BF", "\uE9D2" };
             var menuOgesi = new AccordionControlElement { Text = ad, Style = ElementStyle.Item,
                 Tag = simgeler[menu.Elements.Count] };
             menuOgesi.Click += (sender, e) => IslemYap(() => SayfayaGit(sayfa));
@@ -297,6 +299,12 @@ namespace HalisahaRezervasyon
             }
             if (AktifKullanici.AdminMi && sayfa == rezervasyonGirisSayfasi) FiyatOnizlemesiniYenile();
             if (AktifKullanici.AdminMi && sayfa == musteriYonetimi) MusteriTablosunuDoldur(musteriler.Listele());
+            if (sayfa == takvimSayfasi || sayfa == grafikSayfasi)
+            {
+                ListeleriYenile();
+                if (sayfa == takvimSayfasi) TakvimiYenile();
+                else GrafikleriYenile(grafikAyi);
+            }
             if (sayfalar.SelectedPage != sayfa)
                 sayfalar.SelectedPage = sayfa;
             if (!menuOgeleri.TryGetValue(sayfa, out var secili))
