@@ -97,9 +97,10 @@ namespace HalisahaRezervasyon
             try
             {
                 takvimVerisi.Appointments.Clear();
-                foreach (var mac in tumMaclar.Where(m => !m.Kayit.Askida &&
-                    (!takvimSahaId.HasValue || m.Kayit.SahaId == takvimSahaId)))
+                var satirlar = tumMaclar.ToDictionary(m => m.Kayit);
+                foreach (var kayit in Services.TakvimService.Maclar(satirlar.Keys, takvimSahaId))
                 {
+                    var mac = satirlar[kayit];
                     var randevu = takvimVerisi.CreateAppointment(AppointmentType.Normal);
                     randevu.Start = mac.Tarih.Add(mac.Kayit.Baslangic);
                     randevu.End = mac.Tarih.Add(mac.Kayit.Bitis);

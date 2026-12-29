@@ -103,16 +103,13 @@ namespace HalisahaRezervasyon
             toplamMac.Text = satirlar.Count.ToString("N0");
             rezervasyonTutari.Text = satirlar.Sum(r => r.Toplam).ToString("C2");
             aktifSahaSayisi.Text = sahaSayisi.ToString("N0");
-            var yogunSaat = satirlar.GroupBy(r => r.Kayit.Baslangic.Hours)
-                .OrderByDescending(grup => grup.Count()).ThenBy(grup => grup.Key).FirstOrDefault();
-            populerSaat.Text = yogunSaat == null ? "—" : $"{yogunSaat.Key:D2}:00";
+            var maclar = satirlar.Select(m => m.Kayit);
+            var yogunSaat = Services.DashboardService.PopulerSaat(maclar);
+            populerSaat.Text = yogunSaat == null ? "—" : $"{yogunSaat.Value:D2}:00";
             IzgarayiDoldur(dashboardTablosu, satirlar
                 .Where(r => r.SahaAktif && r.Tarih.Add(r.Kayit.Baslangic) > simdi)
                 .OrderBy(r => r.Tarih).ThenBy(r => r.Kayit.Baslangic).ToList());
-            saatGrafigi.Guncelle(satirlar.Where(r => r.Tarih >= simdi.Date.AddDays(-29) && r.Tarih <= simdi.Date)
-                .GroupBy(r => r.Kayit.Baslangic.Hours)
-                .Select(g => new KeyValuePair<int, int>(g.Key, g.Count()))
-                .OrderByDescending(g => g.Value).ThenBy(g => g.Key).Take(6).ToList());
+            saatGrafigi.Guncelle(Services.DashboardService.SonOtuzGun(maclar, simdi));
         }
     }
 

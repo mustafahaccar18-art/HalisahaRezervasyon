@@ -87,30 +87,16 @@ namespace HalisahaRezervasyon
         {
             grafikAyi = new DateTime(tarih.Year, tarih.Month, 1);
             ayBasligi.Text = grafikAyi.ToString("MMMM yyyy");
-            var ilkAy = grafikAyi.AddMonths(-5);
-            var bitis = grafikAyi.AddMonths(1);
-            var maclar = tumMaclar.Where(m => !m.Kayit.Askida && m.Tarih >= ilkAy && m.Tarih < bitis).ToList();
+            var analiz = Services.IstatistikService.Hesapla(grafikAyi, tumMaclar.Select(m => m.Kayit), guncelSahalar.Values);
             tutarlar.Points.Clear();
-            for (int i = 0; i < 6; i++)
-            {
-                var ay = ilkAy.AddMonths(i);
-                var toplam = maclar.Where(m => m.Tarih >= ay && m.Tarih < ay.AddMonths(1)).Sum(m => m.Toplam);
-                tutarlar.Points.Add(new SeriesPoint(ay.ToString("MMM yy"), (double)toplam));
-            }
-            var secili = maclar.Where(m => m.Tarih >= grafikAyi).ToList();
-            tutarOzeti.Text = $"{grafikAyi:MMMM}  ·  {secili.Count} maç  ·  {secili.Sum(m => m.Toplam):C2}";
-            var saatler = secili.ToLookup(m => m.Kayit.SahaId, m => (m.Kayit.Bitis - m.Kayit.Baslangic).TotalHours);
-            var kapasite = (bitis - grafikAyi).TotalHours;
+            foreach (var ay in analiz.Aylar)
+                tutarlar.Points.Add(new SeriesPoint(ay.Ay.ToString("MMM yy"), (double)ay.Tutar));
+            tutarOzeti.Text = $"{grafikAyi:MMMM}  ·  {analiz.MacSayisi} maç  ·  {analiz.Tutar:C2}";
             doluluklar.Points.Clear();
-            double dolu = 0;
-            foreach (var saha in guncelSahalar.Values.Where(s => s.Aktif).OrderBy(s => s.Ad))
-            {
-                var saat = saatler[saha.Id].Sum();
-                dolu += saat;
-                doluluklar.Points.Add(new SeriesPoint(saha.Ad, 100 * saat / kapasite));
-            }
-            dolulukOzeti.Text = doluluklar.Points.Count == 0 ? "Aktif saha yok" :
-                $"{grafikAyi:MMMM}  ·  {dolu:N0} / {kapasite * doluluklar.Points.Count:N0} saat dolu";
+            foreach (var saha in analiz.Sahalar)
+                doluluklar.Points.Add(new SeriesPoint(saha.Ad, saha.Oran));
+            dolulukOzeti.Text = analiz.Sahalar.Count == 0 ? "Aktif saha yok" :
+                $"{grafikAyi:MMMM}  ·  {analiz.Dolu:N0} / {analiz.Kapasite:N0} saat dolu";
         }
     }
 }

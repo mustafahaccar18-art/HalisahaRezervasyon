@@ -57,3 +57,7 @@ HalisahaRezervasyon/Services/RezervasyonService.cs
 HalisahaRezervasyon/Services/YerelAsistan.cs
 HalisahaRezervasyon/Tema.cs
 HalisahaRezervasyon/YuvarlakDugme.cs
+HalisahaRezervasyon/Repositories/KesintiRepository.cs
+HalisahaRezervasyon/Services/IstatistikService.cs
+HalisahaRezervasyon/Services/TakvimService.cs
+HalisahaRezervasyon/Services/PdfRapor.cs

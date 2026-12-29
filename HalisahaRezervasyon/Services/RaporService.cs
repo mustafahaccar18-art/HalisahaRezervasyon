@@ -34,12 +34,12 @@ namespace HalisahaRezervasyon.Services
             var gecici = Path.Combine(Path.GetDirectoryName(yol), Path.GetRandomFileName());
             try
             {
-                using (var kitap = new Workbook())
+                if (pdf) PdfRapor.Yaz(gecici, filtre, liste);
+                else using (var kitap = new Workbook())
                 {
                     kitap.Options.Culture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
                     Doldur(kitap.Worksheets[0], filtre, liste);
-                    if (pdf) kitap.ExportToPdf(gecici);
-                    else kitap.SaveDocument(gecici, DocumentFormat.Xlsx);
+                    kitap.SaveDocument(gecici, DocumentFormat.Xlsx);
                 }
                 if (File.Exists(yol)) File.Replace(gecici, yol, null);
                 else File.Move(gecici, yol);
