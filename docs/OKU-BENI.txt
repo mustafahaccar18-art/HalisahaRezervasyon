@@ -1,8 +1,11 @@
-﻿Halı Saha Rezervasyon Sistemi
+Halı Saha Rezervasyon Sistemi
 YMH219, Aralık 2026
+
+Yükseltme yapıyorsanız uygulamayı kapatın. %LOCALAPPDATA%\HalisahaRezervasyon klasörünü yedekleyin. İlk açılışta şema 11’e geçilir. Önceki uygulama sürümleri yeni şemayı açamaz.
 
 1. ZIP dosyasını klasöre çıkarın. Setup.exe dosyasını açın ve Kur düğmesine basın.
 2. Kurulum kaynak koddan yerel derleme yapar. 64 bit Windows, x64 .NET SDK, .NET Framework 4.8 Developer Pack ve geçerli kullanım hakkıyla kurulu DevExpress WinForms ve Office File API 26.1 gerekir. DevExpress bileşenlerinin konumu C:\Program Files\DevExpress 26.1\Components\Bin\Framework olmalıdır. NuGet paketleri yerelde yoksa internet gerekir.
+Setup.exe projedeki tüm DevExpress başvurularını kontrol eder. Eksikse bildirilen bileşenleri kurup Tekrar dene düğmesini kullanın.
 3. Kurulum sonunda Aç düğmesine basın. Yeni kullanıcı ilk açılışta yönetici parolasını belirler. Daha sonra Başlat menüsündeki Halı Saha Rezervasyon kısayolunu kullanın.
 4. Uygulama %LOCALAPPDATA%\Programs\HalisahaRezervasyon dizinine kurulur. Yeni kurulumlar önceki dizinin üzerine yazmaz. Derleme ayrıntıları kurulum.log dosyasındadır.
 5. Yalnızca ilgili sürümü kaldırmak için uygulamayı kapatın. Başlat menüsü kısayolunun hedefindeki Uygulama veya Uygulama-N klasörünü ve o kısayolu kaldırın. Kullanıcı kayıtları ayrı bir dizindedir. %LOCALAPPDATA%\HalisahaRezervasyon\halisaha.db dosyasını koruyun.
@@ -11,4 +14,4 @@ YMH219, Aralık 2026
 
 8. Yönetici hesabıyla giriş yapın. Sol menüde Yapay Zeka Asistanı altında Maç Takvimi ve Grafikler bulunur. Maç Takvimi ekranında saha ve gün seçin. Grafikler ekranında oklarla ay değiştirin. Bu ekranlar raporun 21–22. sayfalarında ve sunumun 11–12. slaytlarında açıklanır.
 
-Kurulum sihirbazı dijital imzalı değildir. DevExpress deneme DLL’leri, kişisel veritabanı ve kullanıcı parolaları pakete dahil edilmemiştir. Örnek PDF, değerlendirme sürümünün uyarısını içerir. Ödemeler test amaçlıdır.
+Kurulum sihirbazı dijital imzalı değildir. DevExpress deneme DLL’leri, kişisel veritabanı ve kullanıcı parolaları pakete dahil edilmemiştir. PDF çıktısını PDFsharp üretir. Excel ve uygulama arayüzünde DevExpress deneme uyarısı görünebilir. Ödemeler test amaçlıdır.

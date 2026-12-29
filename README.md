@@ -1,14 +1,21 @@
 # Halısaha Rezervasyon Sistemi
 
-**[Proje raporunu indir (PDF, 30 sayfa)](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.1.0/Halisaha-Proje-Raporu.pdf)**
+**[Proje raporunu indir (PDF, 30 sayfa)](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.2.0/Halisaha-Proje-Raporu.pdf)**
 
 Halısaha işletmelerinin saha, müşteri ve maç kayıtlarını Windows üzerinden yönetmesini sağlayan C# WinForms dönem projesi. Rezervasyonlar SQLite veritabanında tutulur. DevExpress arayüzü, maç sayısını ve toplam rezervasyon tutarını gösterir ve geçmiş maçlardan müsait saat önerileri üretir.
 
 ## Kurulum paketi ve proje raporu
 
-[Setup.exe](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.1.0/Setup.exe) uygulamayı kaynak koddan derler. Kurulum için aşağıdaki .NET ve DevExpress bileşenleri gerekir. [Kurulum kılavuzu](docs/OKU-BENI.txt) ve [tüm dosyaları içeren ZIP](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.1.0/Halisaha-Teslim.zip) birlikte kullanılabilir.
+[Setup.exe](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.2.0/Setup.exe) uygulamayı kaynak koddan derler. Kurulum için aşağıdaki .NET ve DevExpress bileşenleri gerekir. [Kurulum kılavuzu](docs/OKU-BENI.txt) ve [tüm dosyaları içeren ZIP](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.2.0/Halisaha-Teslim.zip) birlikte kullanılabilir.
 
-Teslim ZIP’inde [14 slaytlık PowerPoint sunumu](docs/Halisaha-Sunumu.pptx) da yer alır. [30 sayfalık PDF raporu](docs/Halisaha-Proje-Raporu.pdf), [Word raporu](docs/Halisaha-Proje-Raporu.docx) ve [örnek maç raporu](docs/Ornek-Rapor.pdf) herkese açık sürümlerdir. [Diyagramlar](docs/) klasöründe Gantt çizelgesi, beş UML diyagramı ve ER şeması bulunur.
+Teslim ZIP’inde [15 slaytlık PowerPoint sunumu](docs/Halisaha-Sunumu.pptx) da yer alır. [30 sayfalık PDF raporu](docs/Halisaha-Proje-Raporu.pdf), [Word raporu](docs/Halisaha-Proje-Raporu.docx) ve [örnek maç raporu](docs/Ornek-Rapor.pdf) herkese açık sürümlerdir. [Diyagramlar](docs/) klasöründe Gantt çizelgesi, beş UML diyagramı ve ER şeması bulunur.
+
+## Sürüm 1.2.0
+
+- **Yükseltme öncesi** uygulamanın tüm pencerelerini kapatın ve %LOCALAPPDATA%\HalisahaRezervasyon klasörünü yedekleyin. İlk açılışta SQLite şeması 11’e yükselir. Eski uygulama bu yeni veritabanını açamaz.
+- **Kurulum** x64 .NET SDK, .NET Framework 4.8 Developer Pack ve projede başvurulan DevExpress dosyalarını kontrol eder. Bu bilgisayarda geçici hedefe kurulum tamamlandı. [Temiz Windows Server 2022 testi](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/actions/workflows/windows.yml) DevExpress yokken kurulumun eksikleri bildirdiğini doğrular. Tam kurulum için DevExpress gerekir.
+- **Veritabanı** dokuz tablo içerir. SahaKesintileri, bakım ve hizmet dışı dönemlerini kaydeder. TestOdemeleri, müşterinin onayladığı maç ve abonelik işlemlerinin tutar ve zamanını saklar. Kart verisi saklamaz. Yönetici tarafından ücretsiz tanımlanan paketler ödeme oluşturmaz. Maç iptalinde ödeme satırı kalır, maç bağlantısı boşalır. Banka tahsilatı veya iade yapılmaz.
+- **Yönetim** için TakvimService maçları saha ve tarihe göre ayırır. DashboardService yoğun saatleri, IstatistikService aylık maç tutarlarını ve dolulukları hesaplar. Grafikler tam ay kapasitesini kullanır. Talep modeli ise kayıtlı kesintilerin çakıştığı saatleri eğitime katmaz.
 
 ## Kurulum ve çalıştırma
 
@@ -139,6 +146,10 @@ Yapılandırılmış sağlayıcılar **Yapay Zeka Asistanı** ekranında seçile
 | İlişkili veritabanı | `Sahalar (1) → Rezervasyonlar (N) ← Musteriler (1)`. Her bağlantıda foreign key denetimi açıktır. İlk şema ve örnek kayıtlar aynı işlemde oluşturulur. Ücretler tam sayı kuruş olarak saklanır. Bir müşteri hesabının `Kullanicilar.MusteriId` alanı kendi müşteri kaydına bağlıdır. |
 | Services ve arayüz | Rezervasyon ücreti, öneri ve HTTP asistanı hizmet katmanındadır. DevExpress WXI teması, `AccordionControl`, `NavigationFrame`, `GridControl`, `LookUpEdit`, `DateEdit`, `ComboBoxEdit`, `TextEdit`, `SpinEdit` ve `SimpleButton` kontrolleri kullanılır. Dock ve tablo düzeni boyutlandırmayı, işlem sınırlarındaki `try/catch` ve `XtraMessageBox` hata bildirimini sağlar. |
 
+## Geliştirme geçmişi
+
+[İlk Git kaydı](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/commit/16328aaef199ca9e285933a54e5b8d6815269768) 19 Aralık 2026’da çalışan 55 dosyayı birlikte içerir. Önceki yerel çalışma süresi Git geçmişinden doğrulanamaz. 20 Aralık’ta öneri, abonelik ve raporlama, 24 Aralık’ta demo ve test belgeleri, 27 Aralık’ta kurulum, takvim ve grafikler eklendi. 29 Aralık’ta kurulum kontrolü, bakım geçmişi, test ödemeleri, PDF çıktısı ve model ölçümü güncellendi.
+
 ## Otomatik testler
 
 Kurulumdan sonra depo kökünde PowerShell açın. Hızlı kontrol için ilk komutu, arayüz dahil tüm kontroller için ikinci komutu çalıştırın.
@@ -150,14 +161,14 @@ Kurulumdan sonra depo kökünde PowerShell açın. Hızlı kontrol için ilk kom
 
 | Test grubu | Kontrol sayısı | Kapsam |
 | --- | ---: | --- |
-| Hızlı | 27 | ML.NET önerileri, veritabanı geçişi, abonelik, PDF ve Excel çıktıları |
+| Hızlı | 38 | ML.NET önerileri, veritabanı geçişi, abonelik, PDF ve Excel çıktıları |
 | Setup | 8 | İlk yönetici, telefon doğrulama ve giriş |
 | Subscription | 7 | Paket seçimi, test ödemesi ve yönetici işlemleri |
 | Notification | 18 | Rezervasyon bildirimleri, okunma durumu ve işlem geri alma |
 | Workflow | 141 | Rol yetkileri, saha durumu, maçlar, parola kurtarma, takvim ve grafikler |
 | Price | 21 | Kayıt işlemleri, abonelik indirimi, tarife değişikliği ve eski fiyatla kaydı engelleme |
 
-Tam çalıştırma hızlı grubu da içerir. Toplam 222 kontrol ayrı ayrı sayılır. WinForms testleri için etkileşimli Windows oturumunu açık tutun. DevExpress deneme bilgi penceresi açılırsa kapatın. Testler örnek verilerle geçici SQLite dosyaları oluşturur ve gerçek ödeme yapmaz. Başarılı kontroller `PASS` ile gösterilir. Hata olursa betik durur ve başarısız grubu bildirir.
+Tam çalıştırma hızlı grubu da içerir. Toplam 233 kontrol ayrı ayrı sayılır. WinForms testleri için etkileşimli Windows oturumunu açık tutun. DevExpress deneme bilgi penceresi açılırsa kapatın. Testler örnek verilerle geçici SQLite dosyaları oluşturur ve gerçek ödeme yapmaz. Başarılı kontroller `PASS` ile gösterilir. Hata olursa betik durur ve başarısız grubu bildirir.
 
 ## Hızlı deneme
 
@@ -170,9 +181,23 @@ Tam çalıştırma hızlı grubu da içerir. Toplam 222 kontrol ayrı ayrı say�
 
 ## Rezervasyon raporları
 
-Yönetici hesabıyla **Rezervasyonlar** ekranını açın. Maç durumunu seçin, gerekirse arama ve sütun filtreleriyle listeyi daraltın. **Excel raporu** düğmesi ekrandaki listeyi seçtiğiniz konuma XLSX olarak kaydeder. **PDF raporu** aynı listeyi yatay A4 düzeninde kaydeder. Her sayfada sütun başlıkları ve sayfa numarası yer alır. Excel kurulumu gerekmez. DevExpress deneme sürümü PDF’ye lisans uyarısı, Excel’e ek bir sayfa koyabilir. Tarih, tutar ve ekipman adetleri sayısal olarak saklanır. Raporun altındaki toplam dışa aktarma anındaki rezervasyon bedelidir. Askıdaki maçlar toplama katılmaz. Ödemeler test amaçlıdır.
+Yönetici hesabıyla **Rezervasyonlar** ekranını açın. Maç durumunu seçin, gerekirse arama ve sütun filtreleriyle listeyi daraltın. **Excel raporu** düğmesi ekrandaki listeyi seçtiğiniz konuma XLSX olarak kaydeder. **PDF raporu** aynı listeyi yatay A4 düzeninde kaydeder. Her sayfada sütun başlıkları ve sayfa numarası yer alır. Excel kurulumu gerekmez. PDFsharp-GDI 6.2.4 PDF çıktısını üretir. DevExpress deneme sürümü Excel’e ek bir sayfa koyabilir. Tarih, tutar ve ekipman adetleri sayısal olarak saklanır. Raporun altındaki toplam dışa aktarma anındaki rezervasyon bedelidir. Askıdaki maçlar toplama katılmaz. Ödemeler test amaçlıdır.
 
 Raporlar müşteri adı içerir. Dosyaları depo dışında yetkili bir klasöre kaydedin.
+
+## ML.NET model ölçümü
+
+[ModelOlcumu](Tests/Check.cs) iki saha için sabit tohumla 70 günlük sentetik veri üretir. İlk 56 gün eğitim, sonraki 14 gün test için ayrılır. Test günleri eğitim verisine eklenmez. Deney, canlı demodan ayrı çalışır.
+
+| 392 saat dilimi | Sonuç |
+|---|---:|
+| Dolu ve boş dilimler | 115 dolu, 277 boş |
+| Model doğruluğu (eşik 0,50) | 315/392 (%80,36) |
+| Her saati boş sayan yöntem | 277/392 (%70,66) |
+| Modelin Brier skoru | 0,14551 |
+| Sabit eğitim doluluğunun Brier skoru | 0,20734 |
+
+Brier skoru, tahmin olasılığı ile gerçek 0 veya 1 değeri arasındaki ortalama kare hatadır. Düşük değer daha iyidir. Sonuçlar yalnızca bu sentetik deneye aittir. Gerçek işletme verisinde başarı ölçülmedi.
 
 ## ML.NET canlı demosu
 
