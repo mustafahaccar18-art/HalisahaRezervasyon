@@ -1,5 +1,7 @@
 # Halısaha Rezervasyon Sistemi
 
+**[Proje raporunu indir (PDF, 30 sayfa)](https://github.com/mustafahaccar18-art/HalisahaRezervasyon/releases/download/v1.1.0/Halisaha-Proje-Raporu.pdf)**
+
 Halısaha işletmelerinin saha, müşteri ve maç kayıtlarını Windows üzerinden yönetmesini sağlayan C# WinForms dönem projesi. Rezervasyonlar SQLite veritabanında tutulur. DevExpress arayüzü, maç sayısını ve toplam rezervasyon tutarını gösterir ve geçmiş maçlardan müsait saat önerileri üretir.
 
 ## Kurulum paketi ve proje raporu
