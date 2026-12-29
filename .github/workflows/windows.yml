@@ -1,0 +1,26 @@
+name: Windows kurulum kontrolü
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Kurulum/**'
+      - 'HalisahaRezervasyon/*.csproj'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kurulum paketini oluştur ve temiz Windows ortamında denetle
+        shell: powershell
+        run: |
+          .\Kurulum\Derle.ps1
+          $p=Start-Process .\Teslim\Setup.exe -ArgumentList '--check' -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode -ne 2) { throw "Beklenmeyen sonuç $($p.ExitCode)" }
+          $text=Get-Content .\gereksinimler.txt -Raw -Encoding UTF8
+          foreach ($dll in 'DevExpress.XtraScheduler.v26.1.dll','DevExpress.XtraCharts.v26.1.dll','DevExpress.Docs.v26.1.dll') {
+            if (!$text.Contains($dll)) { throw "Eksik bileşen bildirilmedi $dll" }
+          }
+          Write-Host "DevExpress bulunmadığında ön kontrol kurulumu durdurdu."

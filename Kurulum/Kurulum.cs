@@ -16,6 +16,14 @@ class Kurulum : Form {
  bool busy,done;
  string app;
  [STAThread] static void Main(string[] args){
+   if(args.Length==1 && args[0]=="--check"){
+     try{ Gereksinimler(); Environment.ExitCode=0; }
+     catch(Exception e){
+       File.WriteAllText(Path.Combine(Environment.CurrentDirectory,"gereksinimler.txt"),e.Message);
+       Environment.ExitCode=2;
+     }
+     return;
+   }
    Application.EnableVisualStyles();
    Application.SetCompatibleTextRenderingDefault(false);
    Application.Run(new Kurulum(args.Length==1 && args[0]=="--test" ? Path.Combine(Path.GetTempPath(),"HaliTest-"+Guid.NewGuid().ToString("N")) : null));
@@ -55,17 +63,40 @@ class Kurulum : Form {
     location.Text="Uygulama\n"+(test==null?app:"%LOCALAPPDATA%\\Programs\\HalisahaRezervasyon\\"+Path.GetFileName(Path.GetDirectoryName(app))+"\\HalisahaRezervasyon.exe");
     next.Enabled=cancel.Enabled=true;next.Text="Aç";cancel.Text="Kapat";progress.Style=ProgressBarStyle.Blocks;progress.Value=100;SavePreview("kur3");
   }catch(Exception e){
-    title.Text="Kurulum tamamlanamadı";body.Text=e.Message;progress.Style=ProgressBarStyle.Blocks;next.Text="Tekrar dene";
+    title.Text="Kurulum tamamlanamadı";body.Text=e.Message.Length>180 ? "Ayrıntı penceresinde belirtilen bileşenleri kontrol edin." : e.Message;
+    if(e.Message.Length>180 && test==null) MessageBox.Show(this,e.Message,"Kurulum",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+    progress.Style=ProgressBarStyle.Blocks;next.Text="Tekrar dene";
     if(test!=null){File.WriteAllText(Path.Combine(root,"error.txt"),e.ToString());Environment.ExitCode=1;}
   }finally{busy=false;next.Enabled=cancel.Enabled=true;if(test!=null)Close();}
  }
- void Build(){
+ static string[] Bilesenler(){
+   using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("dx.txt")))
+     return reader.ReadToEnd().Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries);
+ }
+ static string Gereksinimler(){
    string pf=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
    string sdk=Path.Combine(pf,"dotnet","dotnet.exe");
-   if(!Environment.Is64BitOperatingSystem||!File.Exists(sdk))throw new Exception("64 bit Windows ve x64 .NET SDK gerekir.");
    string dx=Path.Combine(pf,@"DevExpress 26.1\Components\Bin\Framework");
-   foreach(string name in new[]{"DevExpress.XtraGrid.v26.1.dll","DevExpress.Docs.v26.1.dll","DevExpress.Spreadsheet.v26.1.Core.dll"})
-    if(!File.Exists(Path.Combine(dx,name)))throw new Exception("DevExpress WinForms ve Office File API 26.1 bileşenlerini kurun.\nBeklenen dizin: "+dx);
+   string pack=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+       @"Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\mscorlib.dll");
+   var eksik=new System.Collections.Generic.List<string>();
+   if(!Environment.Is64BitOperatingSystem || !File.Exists(sdk)) eksik.Add("64 bit Windows ve x64 .NET SDK");
+   else {
+     var info=new ProcessStartInfo(sdk,"--list-sdks"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true};
+     using(var p=Process.Start(info)){
+       string surumler=p.StandardOutput.ReadToEnd();p.WaitForExit();
+       if(p.ExitCode!=0 || String.IsNullOrWhiteSpace(surumler))eksik.Add("x64 .NET SDK");
+     }
+   }
+   if(!File.Exists(pack))eksik.Add(".NET Framework 4.8 Developer Pack");
+   var dll=new System.Collections.Generic.List<string>();
+   foreach(string name in Bilesenler())if(!File.Exists(Path.Combine(dx,name)))dll.Add(name);
+   if(dll.Count!=0)eksik.Add("DevExpress WinForms ve Office File API 26.1\n"+dx+"\n"+String.Join(", ",dll));
+   if(eksik.Count!=0)throw new Exception("Eksik bileşenleri kurup tekrar deneyin.\n\n"+String.Join("\n\n",eksik));
+   return sdk;
+ }
+ void Build(){
+   string sdk=Gereksinimler();
    Directory.CreateDirectory(root);
    string stage=Path.Combine(root,"build-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(stage);
    string log=Path.Combine(root,"kurulum.log");
@@ -79,7 +110,9 @@ class Kurulum : Form {
      if(p.ExitCode!=0)throw new Exception("Derleme başarısız. .NET SDK, .NET Framework 4.8 Developer Pack ve NuGet bağlantısını kontrol edin.\n\nAyrıntılar: "+log);
     }
     string bin=Path.Combine(stage,"output");
-    foreach(string f in new[]{"HalisahaRezervasyon.exe","DevExpress.XtraGrid.v26.1.dll","Microsoft.ML.Data.dll",@"x64\SQLite.Interop.dll"})
+    foreach(string name in Bilesenler())
+     if(!File.Exists(Path.Combine(bin,name)))throw new Exception("Eksik derleme dosyası: "+name);
+    foreach(string f in new[]{"HalisahaRezervasyon.exe","PdfSharp-gdi.dll","Microsoft.ML.Data.dll",@"x64\SQLite.Interop.dll"})
      if(!File.Exists(Path.Combine(bin,f)))throw new Exception("Eksik derleme dosyası: "+f);
     string target=Path.Combine(root,"Uygulama");
     for(int i=2;Directory.Exists(target);i++)target=Path.Combine(root,"Uygulama-"+i);

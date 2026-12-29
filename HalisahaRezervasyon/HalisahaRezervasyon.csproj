@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets\Istanbul.png" LogicalName="Istanbul.png" />
+    <PackageReference Include="PDFsharp-GDI" Version="6.2.4" />
     <PackageReference Include="Microsoft.ML" Version="4.0.2" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
     <Reference Include="System.Security" />

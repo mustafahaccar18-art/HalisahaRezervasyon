@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $bundle = Join-Path $env:TEMP ("Saha-" + [guid]::NewGuid() + ".zip")
 $out = Join-Path $root 'Teslim'
@@ -12,6 +12,11 @@ try {
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip,(Join-Path $root $file),$file) | Out-Null
         }
     } finally { $zip.Dispose() }
-    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/resource:$bundle,app.zip" "/win32icon:$root\HalisahaRezervasyon\Assets\Futbol.ico" "/out:$out\Setup.exe" "$PSScriptRoot\Kurulum.cs"
+    [xml]$proje=Get-Content "$root/HalisahaRezervasyon/HalisahaRezervasyon.csproj" -Raw -Encoding UTF8
+    $dll=@($proje.Project.ItemGroup.Reference | ForEach-Object { if($_.Include -like 'DevExpress.*'){ $_.Include.Split(';') | ForEach-Object { "$_.dll" } } })
+    if(!$dll.Count){throw 'DevExpress başvuruları bulunamadı.'}
+    $liste=$bundle+'.txt'
+    [IO.File]::WriteAllLines($liste,[string[]]$dll)
+    & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /codepage:65001 /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll "/resource:$bundle,app.zip" "/resource:$liste,dx.txt" "/win32icon:$root\HalisahaRezervasyon\Assets\Futbol.ico" "/out:$out\Setup.exe" "$PSScriptRoot\Kurulum.cs"
     if ($LASTEXITCODE) {throw 'Kurulum derlenemedi.'}
-} finally {if(Test-Path -LiteralPath $bundle){Remove-Item -LiteralPath $bundle}}
+} finally {if($liste -and (Test-Path -LiteralPath $liste)){Remove-Item -LiteralPath $liste};if(Test-Path -LiteralPath $bundle){Remove-Item -LiteralPath $bundle}}
