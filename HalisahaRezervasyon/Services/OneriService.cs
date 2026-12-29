@@ -32,12 +32,14 @@ namespace HalisahaRezervasyon.Services
 
     internal sealed class OneriService
     {
+        private readonly Repositories.KesintiRepository kesintiler;
         private readonly DolulukModeli model = new DolulukModeli();
         private readonly IRepository<Saha> sahalar;
         private readonly IRepository<Rezervasyon> rezervasyonlar;
 
-        public OneriService(IRepository<Saha> sahalar, IRepository<Rezervasyon> rezervasyonlar)
+        public OneriService(IRepository<Saha> sahalar, IRepository<Rezervasyon> rezervasyonlar, Repositories.KesintiRepository kesintiler = null)
         {
+            this.kesintiler = kesintiler;
             this.sahalar = sahalar;
             this.rezervasyonlar = rezervasyonlar;
         }
@@ -56,7 +58,9 @@ namespace HalisahaRezervasyon.Services
             var haftaninGunu = gecmis.Where(r => r.Tarih.DayOfWeek == tarih.DayOfWeek).ToList();
             var gozlemGunu = Enumerable.Range(1, 90).Count(i => simdi.Date.AddDays(-i).DayOfWeek == tarih.DayOfWeek);
             var saatler = Enumerable.Range(9, 14).Select(saat => TimeSpan.FromHours(saat)).ToList();
-            var olasiliklar = model.Tahmin(gecmis, sahaListesi, saatler, simdi.Date, tarih);
+            var kapali = kesintiler?.KapaliSaatler(simdi.Date.AddDays(-90), simdi.Date)
+                ?? new HashSet<(int saha, DateTime saat)>();
+            var olasiliklar = model.Tahmin(gecmis, sahaListesi, saatler, simdi.Date, tarih, kapali);
             var indeks = 0;
             var saatTahminleri = new Dictionary<TimeSpan, double>();
             var oneriler = new List<SahaOnerisi>();
@@ -68,12 +72,14 @@ namespace HalisahaRezervasyon.Services
                 foreach (var saha in sahaListesi)
                 {
                     // Bir saat dilimindeki bitişik maçlar tek dolu dilim olarak sayılır.
-                    var doluGun = haftaninGunu.Where(r => r.Cakisiyor(saha.Id, r.Tarih, saat, bitis))
+                    var doluGun = haftaninGunu.Where(r => !kapali.Contains((saha.Id, r.Tarih.Add(saat))) && r.Cakisiyor(saha.Id, r.Tarih, saat, bitis))
                         .Select(r => r.Tarih).Distinct().Count();
-                    var tumGunlerDolu = gecmis.Where(r => r.Cakisiyor(saha.Id, r.Tarih, saat, bitis))
+                    var tumGunlerDolu = gecmis.Where(r => !kapali.Contains((saha.Id, r.Tarih.Add(saat))) && r.Cakisiyor(saha.Id, r.Tarih, saat, bitis))
                         .Select(r => r.Tarih).Distinct().Count();
-                    var genelOran = (tumGunlerDolu + 1d) / 92d;
-                    var tahmin = olasiliklar != null ? olasiliklar[indeks++] : (doluGun + 4 * genelOran) / (gozlemGunu + 4);
+                    var kayip = kapali.Where(x => x.saha == saha.Id && x.saat.TimeOfDay == saat).ToList();
+                    var genelOran = (tumGunlerDolu + 1d) / (92d - kayip.Count);
+                    var acikGun = gozlemGunu - kayip.Count(x => x.saat.DayOfWeek == tarih.DayOfWeek);
+                    var tahmin = olasiliklar != null ? olasiliklar[indeks++] : (doluGun + 4 * genelOran) / (acikGun + 4);
                     saatToplami += tahmin;
 
                     var ileriSaat = tarih > simdi.Date || saat > simdi.TimeOfDay;

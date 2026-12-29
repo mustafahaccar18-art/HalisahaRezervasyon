@@ -152,7 +152,7 @@ END;";
             using (var command = new SQLiteCommand("PRAGMA user_version;", connection, transaction))
             {
                 var version = Convert.ToInt32(command.ExecuteScalar());
-                if (version > 10)
+                if (version > 11)
                     throw new InvalidOperationException("Bu veritabanı uygulamanın daha yeni bir sürümüyle oluşturulmuş.");
 
                 if (version == 0)
@@ -261,6 +261,39 @@ PRAGMA user_version=10;";
                     command.ExecuteNonQuery();
                 }
 
+                if (version < 11)
+                {
+                    // Önceki bakımın başlangıcı bilinmiyorsa yalnızca geçişten sonrasını kaydet.
+                    command.CommandText = @"
+CREATE TABLE SahaKesintileri (
+    Id INTEGER PRIMARY KEY,
+    SahaId INTEGER NOT NULL REFERENCES Sahalar(Id) ON DELETE CASCADE,
+    Durum INTEGER NOT NULL CHECK(Durum IN (1,2)),
+    Baslangic TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+    Bitis TEXT
+);
+CREATE UNIQUE INDEX AcikKesinti ON SahaKesintileri(SahaId) WHERE Bitis IS NULL;
+INSERT INTO SahaKesintileri(SahaId,Durum) SELECT Id,Durum FROM Sahalar WHERE Durum<>0;
+CREATE TRIGGER Kesinti_Ekle AFTER INSERT ON Sahalar WHEN NEW.Durum<>0
+BEGIN
+    INSERT INTO SahaKesintileri(SahaId,Durum) VALUES(NEW.Id,NEW.Durum);
+END;
+CREATE TRIGGER Kesinti_Degistir AFTER UPDATE OF Durum ON Sahalar WHEN NEW.Durum<>OLD.Durum
+BEGIN
+    UPDATE SahaKesintileri SET Bitis=datetime('now','localtime') WHERE SahaId=NEW.Id AND Bitis IS NULL;
+    INSERT INTO SahaKesintileri(SahaId,Durum) SELECT NEW.Id,NEW.Durum WHERE NEW.Durum<>0;
+END;
+CREATE TABLE TestOdemeleri (
+    Id INTEGER PRIMARY KEY,
+    MusteriId INTEGER REFERENCES Musteriler(Id) ON DELETE SET NULL,
+    RezervasyonId INTEGER REFERENCES Rezervasyonlar(Id) ON DELETE SET NULL,
+    Tur TEXT NOT NULL CHECK(Tur IN ('Maç','Abonelik')),
+    TutarKurus INTEGER NOT NULL CHECK(TutarKurus>=0),
+    ZamanUtc TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+PRAGMA user_version=11;";
+                    command.ExecuteNonQuery();
+                }
                 transaction.Commit();
             }
         }

@@ -141,6 +141,14 @@ namespace HalisahaRezervasyon.Repositories
             {
                 Ekle(kayit, c, tx);
                 YoneticiBildirimRepository.Ekle(c, tx, kayit, "Yeni rezervasyon");
+                using (var cmd = new SQLiteCommand(@"INSERT INTO TestOdemeleri(MusteriId,RezervasyonId,Tur,TutarKurus)
+                    VALUES(@m,@r,'Maç',@t)", c, tx))
+                {
+                    cmd.Parameters.AddWithValue("@m", kayit.MusteriId);
+                    cmd.Parameters.AddWithValue("@r", kayit.Id);
+                    cmd.Parameters.AddWithValue("@t", (long)(kayit.ToplamUcret * 100));
+                    cmd.ExecuteNonQuery();
+                }
                 tx.Commit();
             }
         }

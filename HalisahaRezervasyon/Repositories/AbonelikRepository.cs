@@ -9,7 +9,7 @@ namespace HalisahaRezervasyon.Repositories
         private readonly SqliteDatabase db;
         public AbonelikRepository(SqliteDatabase db) => this.db = db;
 
-        public void Kaydet(Musteri onceki, int? ay, DateTime? ilk, DateTime? son, string mesaj)
+        public void Kaydet(Musteri onceki, int? ay, DateTime? ilk, DateTime? son, string mesaj, decimal? testTutari = null)
         {
             using (var c = db.Baglan())
             using (var tx = c.BeginTransaction())
@@ -28,6 +28,13 @@ namespace HalisahaRezervasyon.Repositories
                 komut.CommandText = "INSERT INTO Bildirimler(MusteriId,Mesaj) VALUES(@id,@mesaj)";
                 komut.Parameters.AddWithValue("@mesaj", mesaj);
                 komut.ExecuteNonQuery();
+                if (testTutari.HasValue)
+                {
+                    komut.CommandText = @"INSERT INTO TestOdemeleri(MusteriId,Tur,TutarKurus)
+                        VALUES(@id,'Abonelik',@tutar)";
+                    komut.Parameters.AddWithValue("@tutar", (long)(testTutari.Value * 100));
+                    komut.ExecuteNonQuery();
+                }
                 tx.Commit();
             }
         }

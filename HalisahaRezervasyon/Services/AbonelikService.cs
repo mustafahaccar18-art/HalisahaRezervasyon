@@ -63,7 +63,8 @@ namespace HalisahaRezervasyon.Services
             var ilk = m.AboneBitisUtc > simdi ? m.AboneBaslangicUtc : simdi;
             var kaynak = oturum.AdminMi ? "Yönetici tanımladı" : $"Test ödemesi {paket.Fiyat:N0} TL";
             depo.Kaydet(m, paket.Ay, ilk, son,
-                $"{paket.Ad} abonelik · {kaynak}. %15 indirim {son.ToLocalTime():dd.MM.yyyy HH:mm} tarihine kadar geçerli.");
+                $"{paket.Ad} abonelik · {kaynak}. %15 indirim {son.ToLocalTime():dd.MM.yyyy HH:mm} tarihine kadar geçerli.",
+                oturum.AdminMi ? (decimal?)null : paket.Fiyat);
             return true;
         }
 

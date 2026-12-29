@@ -49,7 +49,7 @@ namespace HalisahaRezervasyon
             musteriler = new MusteriRepository(database);
             var rezervasyonlar = new RezervasyonRepository(database);
             rezervasyonService = new RezervasyonService(sahalar, musteriler, rezervasyonlar, AktifKullanici);
-            oneriService = new OneriService(sahalar, rezervasyonlar);
+            oneriService = new OneriService(sahalar, rezervasyonlar, new KesintiRepository(database));
             asistan = new CevrimiciAsistan(ayarDosyasi);
             yerelAsistan = new YerelAsistan(sahalar, rezervasyonService, AktifKullanici);
 

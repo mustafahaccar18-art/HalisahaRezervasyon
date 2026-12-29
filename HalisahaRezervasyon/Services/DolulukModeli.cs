@@ -31,13 +31,15 @@ namespace HalisahaRezervasyon.Services
         private string sonVeri;
 
         public double[] Tahmin(List<Rezervasyon> gecmis, List<Saha> sahalar, List<TimeSpan> saatler,
-            DateTime bugun, DateTime hedef)
+            DateTime bugun, DateTime hedef, HashSet<(int saha, DateTime saat)> kapali = null)
         {
             if (gecmis.Count < 20 || gecmis.Select(r => r.Tarih).Distinct().Count() < 7)
                 return null;
 
             // Gelecek rezervasyonları ve müşteri bilgilerini eğitim verisine katma.
-            var veri = bugun.Ticks + ":" + string.Join(",", sahalar.Select(s => s.Id)) + ":" +
+            var veri = string.Join(",", saatler.Select(s => s.Ticks)) + ":" +
+                (kapali == null ? "" : string.Join(",", kapali.OrderBy(x => x.saha).ThenBy(x => x.saat)
+                    .Select(x => x.saha + "/" + x.saat.Ticks))) + ":" + bugun.Ticks + ":" + string.Join(",", sahalar.Select(s => s.Id)) + ":" +
                 string.Join(",", gecmis.Select(r => $"{r.SahaId}/{r.Tarih.Ticks}/{r.Baslangic.Ticks}/{r.Bitis.Ticks}"));
             lock (kilit)
             {
@@ -53,6 +55,7 @@ namespace HalisahaRezervasyon.Services
                         for (var gun = maclar.Min(r => r.Tarih); gun < bugun; gun = gun.AddDays(1))
                         foreach (var saat in saatler)
                         {
+                            if (kapali != null && kapali.Contains((saha.Id, gun.Add(saat)))) continue;
                             var satir = Ornek(saha.Id, gun, saat.Hours);
                             satir.Label = gunler[(saha.Id, gun)].Any(r => r.Baslangic < saat.Add(TimeSpan.FromHours(1)) && r.Bitis > saat);
                             egitim.Add(satir);
